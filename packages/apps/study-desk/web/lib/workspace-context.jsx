@@ -73,13 +73,16 @@ export function WorkspaceProvider({ children }) {
     const route = kind === "collections" ? "/collections/" : kind === "flashcards" ? "/flashcards/" : "/schoolwork/";
     window.location.assign(route + "?id=" + encodeURIComponent(item.id));
   }, [editor, updateWorkspace]);
-  const deleteItem = useCallback((kind, id) => {
-    if (!window.confirm("Delete this " + (kind === "collections" ? "study space" : "item") + "?")) return;
-    updateWorkspace(current => ({ ...current, [kind]: current[kind].filter(item => item.id !== id),
-      ...(kind === "collections" ? {
-        tasks: current.tasks.map(item => item.collection_id === id ? { ...item, collection_id: "" } : item),
-        flashcards: current.flashcards.map(item => item.collection_id === id ? { ...item, collection_id: "" } : item)
-      } : {}) })).catch(() => undefined);
+  const deleteItem = useCallback(async (kind, id) => {
+    if (!window.confirm("Delete this " + (kind === "collections" ? "study space" : "item") + "?")) return false;
+    try {
+      await updateWorkspace(current => ({ ...current, [kind]: current[kind].filter(item => item.id !== id),
+        ...(kind === "collections" ? {
+          tasks: current.tasks.map(item => item.collection_id === id ? { ...item, collection_id: "" } : item),
+          flashcards: current.flashcards.map(item => item.collection_id === id ? { ...item, collection_id: "" } : item)
+        } : {}) }));
+      return true;
+    } catch { return false; }
   }, [updateWorkspace]);
   const toggleTask = useCallback(task => updateWorkspace(current => ({
     ...current, tasks: current.tasks.map(item => item.id === task.id ? { ...item, done: !item.done } : item)

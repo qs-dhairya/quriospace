@@ -68,3 +68,14 @@ test("workspace saves are awaitable and editor save does not close before persis
   assert.match(editor, /await saveEditor\(form\)/);
   assert.match(editor, /Saving your/);
 });
+
+test("deletion waits for persistence before leaving a resource detail page", async () => {
+  const provider = await readFile(new URL("../web/lib/workspace-context.jsx", import.meta.url), "utf8");
+  const work = await readFile(new URL("../web/features/schoolwork/SchoolworkPage.jsx", import.meta.url), "utf8");
+  const spaces = await readFile(new URL("../web/features/collections/CollectionsPage.jsx", import.meta.url), "utf8");
+  const cards = await readFile(new URL("../web/features/flashcards/FlashcardsPage.jsx", import.meta.url), "utf8");
+  assert.match(provider, /await updateWorkspace\(current =>/);
+  assert.match(work, /if \(await deleteItem/);
+  assert.match(spaces, /if \(await deleteItem/);
+  assert.match(cards, /if \(await deleteItem/);
+});

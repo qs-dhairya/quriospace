@@ -20,13 +20,13 @@ export default function CollectionsPage() {
       <div className="resource-tile-icon">▦</div><h2><a href={"/collections/?id=" + encodeURIComponent(item.id)}>{item.title}</a></h2>
       <small>{workspace.tasks.filter(task => task.collection_id === item.id).length} pieces of work · {workspace.flashcards.filter(card => card.collection_id === item.id).length} flashcards</small>
       <div className="actions"><a className="button-link subtle-link" href={"/collections/?id=" + encodeURIComponent(item.id)}>Open space →</a>
-        <button onClick={() => openEditor("collections", item)}>Rename</button><button onClick={() => deleteItem("collections", item.id)}>Delete</button></div>
+        <button onClick={() => openEditor("collections", item)}>Rename</button><button onClick={() => deleteItem("collections", item.id).catch(() => undefined)}>Delete</button></div>
     </article>)}</div>
     {!workspace.collections.length && <div className="empty-state"><strong>Make room for a subject.</strong><p>Create a study space to keep related work and revision together.</p></div>}
   </> : <section className="detail-page">
     <nav className="breadcrumbs" aria-label="Breadcrumb"><a href="/">Overview</a><span>›</span><a href="/collections/">Study spaces</a><span>›</span><span aria-current="page">{selected.title}</span></nav>
     <div className="detail-heading"><div><p className="eyebrow">STUDY SPACE</p><h1>{selected.title}</h1><p className="page-lede">A calm place to keep this subject’s work and revision together.</p></div>
-      <div className="actions"><button onClick={() => openEditor("collections", selected)}>Rename</button><button className="danger-action" onClick={() => { deleteItem("collections", selectedId); window.location.assign("/collections/"); }}>Delete</button></div></div>
+      <div className="actions"><button onClick={() => openEditor("collections", selected)}>Rename</button><button className="danger-action" onClick={async () => { if (await deleteItem("collections", selectedId)) window.location.assign("/collections/"); }}>Delete</button></div></div>
     <section className="detail-section"><div className="section-heading"><div><p className="eyebrow">ASSIGNMENTS & TASKS</p><h2>My work</h2></div>
       <button className="primary" onClick={() => openEditor("tasks", null, { collection_id: selectedId })}>＋ Add schoolwork</button></div>
       <TaskList tasks={tasks} /></section>

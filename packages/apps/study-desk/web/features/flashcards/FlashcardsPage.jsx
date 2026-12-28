@@ -24,7 +24,7 @@ export default function FlashcardsPage() {
       <div className="flashcard-study-text">{revealed ? card.back : card.front}</div>
       <button className="primary" onClick={() => setRevealed(value => !value)}>{revealed ? "Show question" : "Reveal answer"}</button></article>
     <div className="actions detail-actions"><button onClick={() => openEditor("flashcards", card)}>Edit card</button>
-      <button onClick={() => { deleteItem("flashcards", card.id); window.location.assign("/flashcards/"); }}>Delete card</button>
+      <button onClick={async () => { if (await deleteItem("flashcards", card.id)) window.location.assign("/flashcards/"); }}>Delete card</button>
       <a className="button-link subtle-link" href="/flashcards/">All flashcards</a></div>
   </section>}</>;
 }

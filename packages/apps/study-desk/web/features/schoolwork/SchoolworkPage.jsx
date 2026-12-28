@@ -22,7 +22,7 @@ export default function SchoolworkPage() {
     {task.note && <article className="detail-content"><h2>Notes</h2><p className="notes">{task.note}</p></article>}
     <div className="actions detail-actions"><button onClick={() => toggleTask(task)}>{task.done ? "Mark as to do" : "Mark complete"}</button>
       <button onClick={() => openEditor("tasks", task)}>Edit schoolwork</button><button onClick={() => setAiMode("breakdown")}>Break into steps</button>
-      <button className="danger-action" onClick={() => { deleteItem("tasks", task.id); window.location.assign("/schoolwork/"); }}>Delete</button></div>
+      <button className="danger-action" onClick={async () => { if (await deleteItem("tasks", task.id)) window.location.assign("/schoolwork/"); }}>Delete</button></div>
     {aiMode && <AIDraftPanel mode={aiMode} task={task} onClose={() => setAiMode("")} />}
   </section>}</>;
 }

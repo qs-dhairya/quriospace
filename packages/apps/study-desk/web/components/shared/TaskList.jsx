@@ -9,6 +9,6 @@ export default function TaskList({ tasks }) {
       href={"/schoolwork/?id=" + encodeURIComponent(task.id)}>{task.title}</a>
       <small>{workspace.collections.find(item => item.id === task.collection_id)?.title || "Unfiled"}{task.due && " · Due " + task.due}{task.subject && " · " + task.subject}</small>
       {task.note && <p>{task.note}</p>}</div>
-    <div className="resource-row-actions"><button onClick={() => openEditor("tasks", task)}>Edit</button><button onClick={() => deleteItem("tasks", task.id)}>Delete</button></div>
+    <div className="resource-row-actions"><button onClick={() => openEditor("tasks", task)}>Edit</button><button onClick={() => deleteItem("tasks", task.id).catch(() => undefined)}>Delete</button></div>
   </article>)}</div>;
 }
