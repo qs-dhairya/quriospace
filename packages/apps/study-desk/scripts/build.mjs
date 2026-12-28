@@ -1,21 +1,13 @@
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import {cp,mkdir,rm,writeFile} from "node:fs/promises";
+import {execFileSync} from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const output = path.join(root, "dist");
-const identityEntry = fileURLToPath(import.meta.resolve("@creator-workspace/capability-identity"));
-const identitySource = path.join(path.dirname(identityEntry), "identity.mjs");
-const identityHubUrl = process.env.APP_CONFIG_IDENTITY_HUB_URL || "";
-
-if (identityHubUrl && !/^https:\/\//.test(identityHubUrl)) {
-  throw new TypeError("APP_CONFIG_IDENTITY_HUB_URL must be an HTTPS URL.");
-}
-
-await rm(output, { recursive: true, force: true });
-await mkdir(output, { recursive: true });
-await cp(path.join(root, "site"), output, { recursive: true });
-await cp(identitySource, path.join(output, "identity.mjs"));
-await writeFile(path.join(output, "config.js"), "export default " + JSON.stringify({ identityHubUrl }) + ";\n");
-
-console.log("Built Study Desk into dist/.");
+import {fileURLToPath} from "node:url";
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),".."),web=path.join(root,"web"),out=path.join(root,"dist");
+const hub=process.env.APP_CONFIG_IDENTITY_HUB_URL||"";
+if(hub&&!/^https:\/\//.test(hub))throw Error("Identity hub must use HTTPS");
+execFileSync("npm",["install","--no-package-lock","--no-audit","--no-fund"],{cwd:web,stdio:"inherit"});
+execFileSync("npm",["run","build"],{cwd:web,stdio:"inherit"});
+await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});await cp(path.join(web,"out"),out,{recursive:true});
+const identity=fileURLToPath(import.meta.resolve("@creator-workspace/capability-identity"));
+await cp(path.join(path.dirname(identity),"identity.mjs"),path.join(out,"identity.mjs"));
+await writeFile(path.join(out,"config.js"),"export default "+JSON.stringify({identityHubUrl:hub})+";\n");

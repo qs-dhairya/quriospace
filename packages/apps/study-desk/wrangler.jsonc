@@ -17,5 +17,8 @@
       "binding": "IDENTITY_HUB",
       "service": "identity-hub"
     }
-  ]
+  ],
+  "ai": {
+    "binding": "AI"
+  }
 }
