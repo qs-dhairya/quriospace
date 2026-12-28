@@ -8,8 +8,8 @@ test("workspace RPC uses server credentials and verified user scope",async()=>{
  });
  await store.load("user-a");
  await store.save("user-a",{collections:[],tasks:[],flashcards:[]});
- assert.equal(calls[0].url,"https://example.test/rest/v1/rpc/load_workspace");
- assert.equal(calls[1].url,"https://example.test/rest/v1/rpc/save_workspace");
+ assert.equal(calls[0].url,"https://example.test/rest/v1/rpc/load_workspace_versioned");
+ assert.equal(calls[1].url,"https://example.test/rest/v1/rpc/save_workspace_versioned");
  assert.equal(calls[1].options.headers["Content-Profile"],"study_desk");
  assert.equal(JSON.parse(calls[1].options.body).p_user_id,"user-a");
 });
