@@ -75,3 +75,9 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Move item delete actions into the detail header.
 - [x] Use task terminology in the UI and /tasks/ route; retain /schoolwork/ as a bookmark compatibility alias.
 - [ ] Run checks and verify preview navigation and layout.
+
+## Typed breadcrumbs and AI spacing
+- [x] Render type above record for every breadcrumb, including the current item.
+- [x] Reduce current breadcrumb title size and retain truncation.
+- [x] Separate AI draft and close controls with spacing.
+- [ ] Verify preview layout and run workspace checks.

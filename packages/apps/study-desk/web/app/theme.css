@@ -296,3 +296,23 @@ input::placeholder,textarea::placeholder{color:#a2aab1}
 .detail-heading>div:first-child{min-width:0;flex:1}
 .detail-heading>.actions{flex:none;justify-content:flex-end}
 @media(max-width:760px){.crumb-trail,.crumb-trail li{gap:4px}.crumb-trail a{font-size:12px}.crumb-trail .crumb-title{font-size:14px}.detail-heading>.actions{align-self:flex-end}}
+
+/* Each breadcrumb is a typed record, in hierarchy order. */
+.workspace-topbar .crumb-trail{gap:12px;align-items:center}
+.crumb-trail li{gap:12px;align-items:center}
+.crumb-record{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;line-height:1.2}
+.crumb-record .crumb-kind{display:block;font-size:10px;line-height:1.2;text-transform:uppercase;letter-spacing:.12em;color:var(--desk-muted);font-weight:700;white-space:nowrap}
+.crumb-record a{max-width:100%;font-size:15px;font-weight:600}
+.crumb-trail .crumb-leaf .crumb-record{flex:1}
+.crumb-trail .crumb-leaf .crumb-title{font-size:clamp(14px,1.35vw,18px);line-height:1.2}
+.crumb-trail .crumb-leaf{min-width:0}
+.ai-draft-form{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.ai-draft-form label{width:100%}
+.ai-draft-panel>.actions{margin-top:16px}
+@media(max-width:760px){
+ .workspace-topbar .crumb-trail,.crumb-trail li{gap:5px}
+ .crumb-record{gap:2px}
+ .crumb-record .crumb-kind{font-size:8px;letter-spacing:.06em}
+ .crumb-record a,.crumb-trail .crumb-leaf .crumb-title{font-size:12px}
+ .crumb-trail .crumb-divider{font-size:16px}
+}

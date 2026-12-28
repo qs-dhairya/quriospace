@@ -95,3 +95,11 @@ test("breadcrumbs follow the space hierarchy and preserve unfiled routes", async
   assert.equal(breadcrumbTrail("/tasks", "t", workspace)[2].href, "/collections/?id=s");
   assert.deepEqual(breadcrumbTrail("/tasks", "new", workspace).map(x => x.label), ["Home", "My work", "New task"]);
 });
+
+test("breadcrumb records expose types for ancestors and current item", async () => {
+  const { breadcrumbTrail } = await import("../web/lib/breadcrumbs.js");
+  const workspace = { collections: [{ id: "s", title: "Space A" }], tasks: [{ id: "t", title: "Task A", collection_id: "s" }], flashcards: [{ id: "c", front: "Question", collection_id: "s" }] };
+  assert.deepEqual(breadcrumbTrail("/tasks", "t", workspace).map(x => x.type), ["Workspace", "Study spaces", "Study space", "Task"]);
+  assert.deepEqual(breadcrumbTrail("/flashcards", "c", workspace).map(x => x.type), ["Workspace", "Study spaces", "Study space", "Flashcard"]);
+  assert.equal(breadcrumbTrail("/collections", "s", workspace).at(-1).type, "Study space");
+});

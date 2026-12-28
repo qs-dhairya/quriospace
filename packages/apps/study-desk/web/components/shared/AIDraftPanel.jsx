@@ -29,7 +29,7 @@ export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
       <button type="button" aria-label="Close AI panel" onClick={onClose} disabled={busy || accepting}>×</button></div>
     <p>Start with your own topic. Review every suggestion before adding it to your workspace.</p>
     {!user || user.isAnonymous !== false ? <p className="empty">Sign in with a registered account to use AI drafting.</p> : <>
-      <form onSubmit={generate}><label>Topic or task<textarea required maxLength={2000} value={topic}
+      <form className="ai-draft-form" onSubmit={generate}><label>Topic or task<textarea required maxLength={2000} value={topic}
         onChange={event => setTopic(event.target.value)} placeholder="What would you like help studying?" /></label>
         <button className="primary" type="submit" disabled={busy || accepting}>{busy ? "Generating your draft…" : "Generate draft"}</button></form>
       {busy && <div className="processing-state" role="status"><span className="spinner" />Putting together a useful starting point…</div>}
