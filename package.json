@@ -29,6 +29,7 @@
     "studydesk:deploy:dry-run": "npm run app:deploy:dry-run -- --app study-desk --profile preview --env-file .env.preview",
     "studydesk:deploy": "npm run app:deploy -- --app study-desk --profile preview --env-file .env.preview",
     "studydesk:migration:plan": "npm run cw -- migrate plan --app study-desk --profile preview --env-file .env.preview",
+    "studydesk:migration:apply": "npm run cw -- migrate apply --app study-desk --profile preview --env-file .env.preview",
     "identity:deploy:dry-run": "npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview",
     "identity:deploy": "npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview",
     "build": "npm run build --workspaces --if-present",
