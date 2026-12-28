@@ -61,3 +61,11 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Align flashcard actions and separate generation controls from lists.
 - [x] Preserve editor identity across save retries.
 - [ ] Verify preview migration, authenticated saves and AI generation. AI requires a registered account, enabled AI binding and model configuration.
+
+## Inline editors and practice session
+- [x] User confirmed saves work after applying migration 002.
+- [x] Use resource titles in breadcrumbs and truncate long titles.
+- [x] Open task and flashcard creation and editing as inline pages.
+- [x] Scroll AI draft panels into view on opening.
+- [x] Add flashcard practice runner with reveal, navigation, scoring and reset (session-local).
+- [ ] Run workspace checks and verify preview UX, navigation and saves.

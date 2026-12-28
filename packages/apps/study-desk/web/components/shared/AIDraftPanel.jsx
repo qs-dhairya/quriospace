@@ -1,9 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAiDraft } from "../../lib/use-ai-draft";
 import { useWorkspace } from "../../lib/workspace-context";
 export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
   const { user, updateWorkspace, setNotice } = useWorkspace();
+  const panel = useRef(null);
+  useEffect(() => { panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, []);
   const initialTopic = mode === "breakdown" && task ? task.title + "\n" + (task.note || "") : "";
   const { topic, setTopic, draft, busy, error, generate } = useAiDraft(mode, initialTopic);
   const [accepting, setAccepting] = useState(false), [acceptError, setAcceptError] = useState("");
@@ -21,7 +23,7 @@ export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
     } catch (cause) { setAcceptError(cause.message || "The draft could not be saved. Please retry."); }
     finally { setAccepting(false); }
   }
-  return <section className="panel ai ai-draft-panel">
+  return <section ref={panel} className="panel ai ai-draft-panel" tabIndex={-1}>
     <div className="section-heading"><div><p className="eyebrow">A LITTLE HELP FROM AI</p>
       <h2>{cards ? "Make a set of flashcards" : mode === "breakdown" ? "Break the work into steps" : "Draft a study plan"}</h2></div>
       <button type="button" aria-label="Close AI panel" onClick={onClose} disabled={busy || accepting}>×</button></div>

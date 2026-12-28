@@ -59,7 +59,7 @@ export default function WorkspaceShell({ children }) {
   const close = () => setMobileOpen(false);
   const id = useRouteId();
   const section = ({ "/collections": ["Study spaces", "collections"], "/schoolwork": ["My work", "tasks"], "/flashcards": ["Flashcards", "flashcards"], "/study-room": ["Study room"], "/settings": ["Settings"] })[normalizedPath];
-  const item = section?.[1] && id ? workspace[section[1]].find(entry => entry.id === id) : null;
+  const item = section?.[1] && id && id !== "new" ? workspace[section[1]].find(entry => entry.id === id) : null;
   const space = item?.collection_id ? workspace.collections.find(entry => entry.id === item.collection_id) : null;
   return <div className="shell" data-theme={workspace.theme} data-font={workspace.font}>
     <Sidebar pathname={normalizedPath} open={mobileOpen} close={close} />
@@ -71,7 +71,7 @@ export default function WorkspaceShell({ children }) {
         {section && <><span className="crumb-divider" aria-hidden="true">/</span>
           <div className="crumb-current">
             {item && <span className="crumb-kind">{normalizedPath === "/collections" ? "STUDY SPACE" : normalizedPath === "/schoolwork" ? "SCHOOLWORK" : "FLASHCARD"}</span>}
-            {item ? <span aria-current="page">{item.title || item.front}</span> : <span aria-current="page">{section[0]}</span>}
+            {item ? <span className="crumb-title" aria-current="page" title={item.title || item.front}>{item.title || item.front}</span> : <span className="crumb-title" aria-current="page">{id === "new" ? "New " + (normalizedPath === "/flashcards" ? "flashcard" : "schoolwork") : section[0]}</span>}
           </div>
           {item && <span className="crumb-ancestors"><a href={normalizedPath + "/"}>{section[0]}</a>
             {space && normalizedPath !== "/collections" && <> / <a href={"/collections/?id=" + encodeURIComponent(space.id)}>{space.title}</a></>}

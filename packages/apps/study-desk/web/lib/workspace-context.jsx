@@ -60,7 +60,11 @@ export function WorkspaceProvider({ children }) {
   }, [ready, setNotice]);
 
   const retrySave = useCallback(() => updateWorkspace(current => ({ ...current })).catch(() => undefined), [updateWorkspace]);
-  const openEditor = useCallback((kind, item = null, defaults = {}) => { editorId.current = item?.id || uid(); setEditor({
+  const openEditor = useCallback((kind, item = null, defaults = {}) => { if (!item && (kind === "tasks" || kind === "flashcards")) {
+    const route = kind === "tasks" ? "/schoolwork/" : "/flashcards/";
+    window.location.assign(route + "?id=new" + (defaults.collection_id ? "&space=" + encodeURIComponent(defaults.collection_id) : "")); return;
+  }
+  editorId.current = item?.id || uid(); setEditor({
     kind, id: item?.id || "", form: item ? { ...item } :
       { title: "", front: "", back: "", note: "", subject: "", due: "", collection_id: "", ...defaults }
   }); }, []);
