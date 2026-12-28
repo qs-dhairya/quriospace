@@ -48,3 +48,11 @@ The Study Room timer is still client-side; durable session lifecycle endpoints a
 All domain tables have RLS enabled. Browser roles have no table or RPC access. The Worker derives `user_id` from the verified Identity Hub session and uses the service-role key server-side only. The Next.js static export is served through Worker Assets; runtime APIs are handled by Worker routes.
 
 SQL execution against Supabase, authenticated persistence/isolation, preview deployment, AI, mobile and accessibility still require environment-backed validation.
+
+## Migration history
+
+001_workspace.sql and 002_normalize_workspace.sql are immutable historical migrations.
+003_learning_workspace.sql upgrades the normalized legacy tables to the shared
+learning domain and retains legacy tables for recovery. It backfills in one
+transaction; invalid or duplicate UUIDs must be resolved before retrying.
+Do not run old and new application versions against the same database after cutover.

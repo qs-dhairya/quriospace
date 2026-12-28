@@ -30,3 +30,10 @@ prepared workspace (run 52300938745). Build, tests, migration, deployment and
 browser verification remain unverified. Next: correct workspace preparation,
 run the checks, apply the migration to preview and verify the authenticated
 flows before requesting production approval.
+
+## Migration planning blocker
+
+Restored the original 001 and 002 migration files from Git history. The domain
+schema is now a forward migration, 003, with legacy data backfill. Verify the
+ledger checksums and plan against the intended preview database before applying.
+No database operation was performed by this change.
