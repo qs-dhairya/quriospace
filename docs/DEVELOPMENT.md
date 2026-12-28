@@ -79,3 +79,7 @@ Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep ea
 - **Provider package cannot resolve:** verify that the app declares the dependency and that workspace preparation/install completed.
 - **Deployment targets the wrong account:** check which local env file or GitHub Environment supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the deployed URL and that the health endpoint reports the expected app ID and source commit.
+
+## Study Desk
+
+Study Desk is a static, browser-local app imported from quriospace/quriospace-archived at bb50a01f991797db1241d224993106cce8e2cdf4. Its source and verification checklist live in `packages/apps/study-desk`. Resolve, test and build with the standard `app:*` commands using `--app study-desk`. Preview and production use separate Worker profiles. No deployment or browser verification has been performed as part of the import. Browser storage is origin-scoped; the old site's data is not automatically transferred.

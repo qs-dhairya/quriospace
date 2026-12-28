@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "study-desk",
+  "title": "Study Desk",
+  "summary": "A calm place to plan schoolwork, build flashcards and focus on learning.",
+  "category": "education",
+  "current_version": "0.1.0",
+  "status": "building",
+  "created_at": "2026-12-01",
+  "updated_at": "2026-12-03",
+  "framework": "static-html-css-js"
+}
