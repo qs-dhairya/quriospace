@@ -251,3 +251,19 @@ input::placeholder,textarea::placeholder{color:#a2aab1}
 .ai-draft-panel{margin-bottom:24px}
 .sidebar{overflow-y:auto}
 @media(max-width:760px){.workspace-topbar .crumb{font-size:12px;gap:6px}.flashcard-row .resource-row-actions{align-self:auto;padding-left:0}}
+
+/* Resource navigation and space cards. */
+.workspace-topbar .crumb{gap:14px;align-items:center}
+.workspace-topbar .crumb-home{color:var(--desk-muted);font-size:15px}
+.crumb-divider{font-size:24px;color:#a4aaa9;font-weight:400}
+.crumb-current{display:grid;gap:1px;min-width:0;line-height:1.25}
+.crumb-kind{font-size:10px;letter-spacing:.15em;color:var(--desk-muted);font-weight:700}
+.workspace-topbar .crumb-current [aria-current]{font-size:17px;overflow-wrap:anywhere}
+.crumb-ancestors{font-size:11px;color:var(--desk-muted);margin-left:4px}
+.crumb-ancestors a{color:var(--desk-muted)}
+.resource-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.resource-tile small{font-size:13px}
+.space-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:auto;padding-top:12px}
+.space-card-actions>a{grid-column:1/-1}
+.space-card-actions>*{min-width:0}
+@media(max-width:760px){.crumb-ancestors{display:none}.workspace-topbar .crumb{gap:8px}.workspace-topbar .crumb-current [aria-current]{font-size:14px}}

@@ -3,6 +3,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { apiGet, apiPost } from "./api";
 import { empty, normalize, uid } from "./model";
 const Context = createContext(null);
+const preferenceKey = "study-desk-appearance";
+function readAppearance() {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(preferenceKey) || "{}");
+    return { theme: ["blue","mint","lilac","peach"].includes(value.theme) ? value.theme : "blue",
+      font: ["system","serif","mono"].includes(value.font) ? value.font : "system" };
+  } catch { return { theme: "blue", font: "system" }; }
+}
+function rememberAppearance(value) {
+  try { window.localStorage.setItem(preferenceKey, JSON.stringify({ theme: value.theme, font: value.font })); } catch {}
+}
 
 export function WorkspaceProvider({ children }) {
   const [workspace, setWorkspace] = useState(empty), [ready, setReady] = useState(false);
@@ -17,6 +28,7 @@ export function WorkspaceProvider({ children }) {
 
   useEffect(() => {
     let active = true;
+    setWorkspace(current => ({ ...current, ...readAppearance() }));
     (async () => {
       try {
         const [session, configText] = await Promise.all([
@@ -30,7 +42,7 @@ export function WorkspaceProvider({ children }) {
         const result = await apiGet("/api/workspace");
         if (!active) return;
         const initial = normalize(result.workspace);
-        latest.current = initial; setWorkspace(initial); setReady(true); setStatus("Saved");
+        rememberAppearance(initial); latest.current = initial; setWorkspace(initial); setReady(true); setStatus("Saved");
       } catch (error) {
         if (active) { setStatus("Unavailable"); setNotice(error.message || "Workspace unavailable. Try again.", "error"); }
       }
@@ -41,7 +53,7 @@ export function WorkspaceProvider({ children }) {
   const updateWorkspace = useCallback(updater => {
     if (!ready) return Promise.reject(new Error("Your workspace is still loading. Please try again."));
     const next = typeof updater === "function" ? updater(latest.current) : updater;
-    latest.current = next; setWorkspace(next);
+    latest.current = next; rememberAppearance(next); setWorkspace(next);
     const currentRevision = ++revision.current; setStatus("Saving changes…");
     const pending = queue.current.catch(() => undefined).then(() => apiPost("/api/workspace", { workspace: next }))
       .then(() => {

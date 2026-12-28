@@ -67,11 +67,16 @@ export default function WorkspaceShell({ children }) {
       <button className="menu" aria-label="Toggle navigation" aria-expanded={mobileOpen}
         onClick={() => setMobileOpen(value => !value)}>☰</button>
       <nav className="crumb" aria-label="Breadcrumb">
-        {section ? <><a href="/">Overview</a><span aria-hidden="true">›</span>
-          {item ? <a href={normalizedPath + "/"}>{section[0]}</a> : <span aria-current="page">{section[0]}</span>}
-          {item && <>{space && <><span aria-hidden="true">›</span><a href={"/collections/?id=" + encodeURIComponent(space.id)}>{space.title}</a></>}
-            <span aria-hidden="true">›</span><span aria-current="page">{item.title || item.front}</span></>}</>
-          : <span aria-current="page">Overview</span>}
+        <a className="crumb-home" href="/">Home</a>
+        {section && <><span className="crumb-divider" aria-hidden="true">/</span>
+          <div className="crumb-current">
+            {item && <span className="crumb-kind">{normalizedPath === "/collections" ? "STUDY SPACE" : normalizedPath === "/schoolwork" ? "SCHOOLWORK" : "FLASHCARD"}</span>}
+            {item ? <span aria-current="page">{item.title || item.front}</span> : <span aria-current="page">{section[0]}</span>}
+          </div>
+          {item && <span className="crumb-ancestors"><a href={normalizedPath + "/"}>{section[0]}</a>
+            {space && normalizedPath !== "/collections" && <> / <a href={"/collections/?id=" + encodeURIComponent(space.id)}>{space.title}</a></>}
+          </span>}
+        </>}
       </nav>
       <small className={"save-status " + (status === "Save failed" ? "save-status-error" : "")} role="status" aria-live="polite">{status}</small>
     </header>

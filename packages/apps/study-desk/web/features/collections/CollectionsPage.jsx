@@ -19,7 +19,7 @@ export default function CollectionsPage() {
     <div className="tiles">{workspace.collections.map(item => <article className="tile resource-tile" key={item.id}>
       <div className="resource-tile-icon">▦</div><h2><a href={"/collections/?id=" + encodeURIComponent(item.id)}>{item.title}</a></h2>
       <small>{workspace.tasks.filter(task => task.collection_id === item.id).length} pieces of work · {workspace.flashcards.filter(card => card.collection_id === item.id).length} flashcards</small>
-      <div className="actions"><a className="button-link subtle-link" href={"/collections/?id=" + encodeURIComponent(item.id)}>Open space →</a>
+      <div className="space-card-actions"><a className="button-link subtle-link" href={"/collections/?id=" + encodeURIComponent(item.id)}>Open space →</a>
         <button onClick={() => openEditor("collections", item)}>Rename</button><button onClick={() => deleteItem("collections", item.id).catch(() => undefined)}>Delete</button></div>
     </article>)}</div>
     {!workspace.collections.length && <div className="empty-state"><strong>Make room for a subject.</strong><p>Create a study space to keep related work and revision together.</p></div>}
