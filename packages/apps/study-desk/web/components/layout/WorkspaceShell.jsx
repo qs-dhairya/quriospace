@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRouteId } from "../../lib/use-route-id";
 import { useWorkspace } from "../../lib/workspace-context";
 import ItemEditorDialog from "../shared/ItemEditorDialog";
 
@@ -19,33 +19,33 @@ function Sidebar({ pathname, open, close }) {
   const inRoom = pathname === "/study-room";
   const inCards = pathname === "/flashcards";
   return <aside className={open ? "sidebar show" : "sidebar"}>
-    <Link className="brand" href="/" onClick={close}><img src="/study-icon.svg" alt="" width="38" height="38" /><b>study<span className="brand-light">desk</span></b></Link>
+    <a className="brand" href="/" onClick={close}><img src="/study-icon.svg" alt="" width="38" height="38" /><b>study<span className="brand-light">desk</span></b></a>
     <p className="eyebrow sidebar-section-label">WORKSPACE</p>
     <nav className="sidebar-main-nav" aria-label="Workspace">
-      <Link href="/" className={pathname === "/" ? "active" : ""} onClick={close}><span aria-hidden="true">⌂</span> Overview</Link>
+      <a href="/" className={pathname === "/" ? "active" : ""} onClick={close}><span aria-hidden="true">⌂</span> Overview</a>
     </nav>
     <div className="sidebar-spaces-heading">
       <p className="eyebrow">YOUR STUDY SPACES</p>
       <button className="sidebar-add" type="button" onClick={() => openEditor("collections")} aria-label="Create study space" title="Create study space">＋</button>
     </div>
     <nav className="space-nav" aria-label="Study spaces">
-      {workspace.collections.map(space => <Link key={space.id}
+      {workspace.collections.map(space => <a key={space.id}
         href={"/collections/?id=" + encodeURIComponent(space.id)}
         className={inSpaces && selectedSpaceId === space.id ? "space-nav-link active" : "space-nav-link"} onClick={() => { setSelectedSpaceId(space.id); close(); }}>
         <span className="space-glyph" aria-hidden="true">▦</span><span className="space-nav-name">{space.title}</span>
-      </Link>)}
+      </a>)}
       {!workspace.collections.length && <p className="space-nav-empty">Your subjects and projects will appear here. Create a space to get started.</p>}
     </nav>
     <div className="sidebar-tools">
       <p className="eyebrow">STUDY TOOLS</p>
       <nav aria-label="Study tools">
-        <Link href="/schoolwork/" className={inWork ? "active" : ""} onClick={close}>My work</Link>
-        <Link href="/flashcards/" className={inCards ? "active" : ""} onClick={close}>Flashcards</Link>
-        <Link href="/study-room/" className={inRoom ? "active" : ""} onClick={close}>Study room</Link>
+        <a href="/schoolwork/" className={inWork ? "active" : ""} onClick={close}>My work</a>
+        <a href="/flashcards/" className={inCards ? "active" : ""} onClick={close}>Flashcards</a>
+        <a href="/study-room/" className={inRoom ? "active" : ""} onClick={close}>Study room</a>
       </nav>
     </div>
     <div className="sidefoot">
-      <nav aria-label="Account settings"><Link href="/settings/" className={pathname === "/settings" ? "active" : ""} onClick={close}>⚙ Settings</Link></nav>
+      <nav aria-label="Account settings"><a href="/settings/" className={pathname === "/settings" ? "active" : ""} onClick={close}>⚙ Settings</a></nav>
       <div className="account"><small>{user ? (user.isAnonymous ? "Guest account" : user.email || "Signed in") : "Not signed in"}</small>
         <button onClick={signIn}>{user ? "Manage account" : "Sign in"}</button></div>
     </div>
@@ -57,11 +57,22 @@ export default function WorkspaceShell({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { status, notice, noticeKind, setNotice, retrySave, ready, user, signIn, workspace } = useWorkspace();
   const close = () => setMobileOpen(false);
+  const id = useRouteId();
+  const section = ({ "/collections": ["Study spaces", "collections"], "/schoolwork": ["My work", "tasks"], "/flashcards": ["Flashcards", "flashcards"], "/study-room": ["Study room"], "/settings": ["Settings"] })[normalizedPath];
+  const item = section?.[1] && id ? workspace[section[1]].find(entry => entry.id === id) : null;
+  const space = item?.collection_id ? workspace.collections.find(entry => entry.id === item.collection_id) : null;
   return <div className="shell" data-theme={workspace.theme} data-font={workspace.font}>
     <Sidebar pathname={normalizedPath} open={mobileOpen} close={close} />
     <main><header className="workspace-topbar">
       <button className="menu" aria-label="Toggle navigation" aria-expanded={mobileOpen}
         onClick={() => setMobileOpen(value => !value)}>☰</button>
+      <nav className="crumb" aria-label="Breadcrumb">
+        {section ? <><a href="/">Overview</a><span aria-hidden="true">›</span>
+          {item ? <a href={normalizedPath + "/"}>{section[0]}</a> : <span aria-current="page">{section[0]}</span>}
+          {item && <>{space && <><span aria-hidden="true">›</span><a href={"/collections/?id=" + encodeURIComponent(space.id)}>{space.title}</a></>}
+            <span aria-hidden="true">›</span><span aria-current="page">{item.title || item.front}</span></>}</>
+          : <span aria-current="page">Overview</span>}
+      </nav>
       <small className={"save-status " + (status === "Save failed" ? "save-status-error" : "")} role="status" aria-live="polite">{status}</small>
     </header>
       <div className="content">{notice && <div className={"notice " + (noticeKind === "error" ? "notice-error" : "")}

@@ -240,3 +240,14 @@ input::placeholder,textarea::placeholder{color:#a2aab1}
 .shell[data-font="system"],.shell[data-font="system"] *{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .shell[data-font="serif"],.shell[data-font="serif"] *{font-family:Georgia,"Times New Roman",serif}
 .shell[data-font="mono"],.shell[data-font="mono"] *{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+
+/* Shared top navigation and resource spacing. */
+.shell>main>header.workspace-topbar{justify-content:flex-start}
+.workspace-topbar .crumb{flex:1;overflow-wrap:anywhere;flex-wrap:wrap}
+.workspace-topbar .crumb span[aria-current]{color:var(--desk-ink);font-weight:600}
+.flashcard-row{align-items:center}
+.flashcard-row .resource-row-actions{align-self:center}
+.actions + .resource-list,.actions + .empty-state{margin-top:16px}
+.ai-draft-panel{margin-bottom:24px}
+.sidebar{overflow-y:auto}
+@media(max-width:760px){.workspace-topbar .crumb{font-size:12px;gap:6px}.flashcard-row .resource-row-actions{align-self:auto;padding-left:0}}

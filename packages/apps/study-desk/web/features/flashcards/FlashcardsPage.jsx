@@ -10,7 +10,7 @@ export default function FlashcardsPage() {
   const [generate, setGenerate] = useState(false), [revealed, setRevealed] = useState(false);
   const card = workspace.flashcards.find(item => item.id === selectedId);
   const collection = workspace.collections.find(item => item.id === card?.collection_id);
-  if (selectedId && !card) return <section className="detail-page"><nav className="breadcrumbs"><a href="/flashcards/">Flashcards</a><span>›</span><span>Not found</span></nav><h1>Flashcard not found</h1><p>This card may have been removed.</p><a className="button-link" href="/flashcards/">Back to flashcards</a></section>;
+  if (selectedId && !card) return <section className="detail-page"><h1>Flashcard not found</h1><p>This card may have been removed.</p><a className="button-link" href="/flashcards/">Back to flashcards</a></section>;
   return <>{!card ? <>
     <div className="heading page-intro-row"><div><p className="eyebrow">PRACTISE ACTIVE RECALL</p><h1>Flashcards</h1><p className="page-lede">Small questions, useful answers. Review a card whenever you have a moment.</p></div>
       <button className="primary" onClick={() => openEditor("flashcards")}>＋ New flashcard</button></div>
@@ -18,7 +18,7 @@ export default function FlashcardsPage() {
     <FlashcardList cards={workspace.flashcards} />
     {generate && <AIDraftPanel mode="cards" onClose={() => setGenerate(false)} />}
   </> : <section className="detail-page flashcard-detail">
-    <nav className="breadcrumbs" aria-label="Breadcrumb"><a href="/">Overview</a><span>›</span><a href="/flashcards/">Flashcards</a>{collection && <><span>›</span><a href={"/collections/?id=" + encodeURIComponent(collection.id)}>{collection.title}</a></>}<span>›</span><span aria-current="page">Card</span></nav>
+    
     <div className="detail-heading"><div><p className="eyebrow">FLASHCARD</p><h1>Remember one thing at a time.</h1><p className="page-lede">{collection?.title || "Unfiled"}</p></div></div>
     <article className="flashcard-study-card"><span className="eyebrow">{revealed ? "ANSWER" : "QUESTION"}</span>
       <div className="flashcard-study-text">{revealed ? card.back : card.front}</div>

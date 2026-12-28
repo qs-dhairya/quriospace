@@ -54,3 +54,10 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Extend the single `validate:workspace` sequence to resolve, test and build Study Desk as well as the registered Demo/Identity Hub/Idea Garden checks.
 - [x] Add `npm run studydesk:check` as the single entry point for the complete sequential validation.
 - [ ] Run the complete validation sequence on this revision in GitHub Actions.
+
+## Save and navigation repair
+- [x] Fix ambiguous membership upsert in a follow-up migration; apply before preview verification.
+- [x] Move breadcrumbs to the shared top bar and use full navigation for query-addressed resources.
+- [x] Align flashcard actions and separate generation controls from lists.
+- [x] Preserve editor identity across save retries.
+- [ ] Verify preview migration, authenticated saves and AI generation. AI requires a registered account, enabled AI binding and model configuration.

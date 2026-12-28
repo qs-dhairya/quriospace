@@ -9,7 +9,7 @@ export function WorkspaceProvider({ children }) {
   const [user, setUser] = useState(null), [identityHubUrl, setIdentityHubUrl] = useState("");
   const [status, setStatus] = useState("Connecting"), [notice, setNoticeText] = useState(""), [noticeKind, setNoticeKind] = useState("status");
   const [editor, setEditor] = useState(null);
-  const latest = useRef(empty()), queue = useRef(Promise.resolve()), revision = useRef(0);
+  const latest = useRef(empty()), queue = useRef(Promise.resolve()), revision = useRef(0), editorId = useRef("");
 
   const setNotice = useCallback((message, kind = "status") => {
     setNoticeText(message || ""); setNoticeKind(kind);
@@ -58,16 +58,16 @@ export function WorkspaceProvider({ children }) {
   }, [ready, setNotice]);
 
   const retrySave = useCallback(() => updateWorkspace(current => ({ ...current })).catch(() => undefined), [updateWorkspace]);
-  const openEditor = useCallback((kind, item = null, defaults = {}) => setEditor({
+  const openEditor = useCallback((kind, item = null, defaults = {}) => { editorId.current = item?.id || uid(); setEditor({
     kind, id: item?.id || "", form: item ? { ...item } :
       { title: "", front: "", back: "", note: "", subject: "", due: "", collection_id: "", ...defaults }
-  }), []);
+  }); }, []);
   const closeEditor = useCallback(() => setEditor(null), []);
   const saveEditor = useCallback(async form => {
     if (!editor) return;
-    const { kind, id } = editor, item = { ...form, id: id || uid() };
-    const next = current => ({ ...current, [kind]: id
-      ? current[kind].map(existing => existing.id === id ? item : existing) : [item, ...current[kind]] });
+    const { kind, id } = editor, item = { ...form, id: editorId.current || id || uid() };
+    const next = current => ({ ...current, [kind]: current[kind].some(existing => existing.id === item.id)
+      ? current[kind].map(existing => existing.id === item.id ? item : existing) : [item, ...current[kind]] });
     await updateWorkspace(next);
     setEditor(null);
     const route = kind === "collections" ? "/collections/" : kind === "flashcards" ? "/flashcards/" : "/schoolwork/";
