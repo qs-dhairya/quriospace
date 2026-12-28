@@ -1,16 +1,10 @@
-# Study Desk: product and architecture
-
-## Experience
-A calm learning workspace: overview and next action, subject collections, schoolwork, focus timer, flashcards, AI studio and settings. Shared navigation, responsive sidebar and Study Desk accent themes. AI produces reviewable drafts, never automatic changes. Registered accounts only for AI.
-
-## Architecture
-Next.js static export in web/, deployed as Worker assets. Worker owns identity verification, AI and storage endpoints. Shared Creator Workspace data and AI capabilities use Supabase and Cloudflare providers. Browser storage is local-first; v1 data is imported into v2 without deleting the original. Cloud copy is explicit, not automatic sync: save/load replace the destination after confirmation. A single user-owned JSON snapshot is stored in study_desk.workspaces. No cross-device conflict resolution; last save wins. Service role stays server-side. Identity Hub verifies the session; user IDs never come from the request body.
+# Study Desk
+Next.js static export on Cloudflare Workers. The workspace loads from Supabase after identity verification and saves changes automatically as a user-scoped JSON snapshot. No browser storage is used. Saves are serialized within a tab; concurrent devices remain last-write-wins. A failed save is visible and can be retried. Sign-in and cloud availability are required to edit. Existing cloud snapshots are retained; old browser-only data is not automatically imported.
+ 
+Navigation uses section and entity pages, a themed sidebar and breadcrumbs. Settings control accent and font (system default). AI drafts are available within collections, schoolwork details and flashcards; review is required before adding. Registered accounts only for AI.
 
 ## Deployment
-Apply the registered migration using the workspace migration provider before cloud use. Expose the study_desk schema to Supabase Data API and configure service role access. Configure SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, AI_ENABLED=true, AI_MODEL, AI binding, and existing Identity Hub settings. Preview and production must use separate intended environments. AI requires a registered account. Do not publish secrets. Next build installs pinned direct web dependencies; transitive lockfile and reproducible builds remain follow-up work.
+Apply the existing study_desk migration, expose the schema to the Supabase Data API, and configure server-side service role and Identity Hub. Configure AI_ENABLED, AI_MODEL and the AI binding. Preview and production environments must be separate. No production rollout or merge without approval.
 
 ## Validation
-- Build and unit tests in CI.
-- Verify migration and schema exposure, account session, cloud save/load and user isolation in preview.
-- Verify AI availability, draft review and mobile navigation in preview.
-- No production deployment or merge without approval.
+CI builds and runs unit tests. Preview health and page smoke do not prove authenticated persistence, isolation, AI, mobile or accessibility. Verify these with registered accounts before release.

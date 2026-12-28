@@ -1,12 +1,11 @@
-# Study Desk development
-See [DESIGN.md](DESIGN.md) for architecture, configuration and validation.
+# Study Desk progress
+See [DESIGN.md](DESIGN.md).
 
-- [x] Next.js workspace UI and local v1 import
-- [x] Collections, schoolwork, flashcards and focus timer
-- [x] AI draft tools and review
-- [x] Explicit cloud copy and user-scoped storage
-- [x] Migration and runtime configuration
-- [ ] CI build and tests
-- [ ] Apply migration and configure Supabase schema exposure
-- [ ] Preview deployment and account/cloud/AI verification
-- [ ] Mobile and accessibility verification
+- [x] Cloud-only workspace UI with serialized saves and retry
+- [x] Sidebar theme, settings placement, font choices and icon
+- [x] Entity pages and breadcrumbs
+- [x] Contextual AI drafts with review
+- [ ] CI build and tests for this revision
+- [ ] Preview deployment and authenticated cloud persistence/isolation
+- [ ] AI, mobile and accessibility verification
+- [ ] Production approval

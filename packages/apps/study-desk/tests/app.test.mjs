@@ -3,16 +3,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import worker from "../worker/index.mjs";
 
-const site = new URL("../site/", import.meta.url);
-test("static entry references bundled assets", async () => {
-  const html = await readFile(new URL("index.html", site), "utf8");
-  assert.match(html, /Study Desk/);
-  assert.match(html, /type="module" src="app.js"/);
-  assert.match(await readFile(new URL("app.js", site), "utf8"), /createIdentityClient/);
-  for (const asset of ["styles.css", "app.js", "study-icon.svg"]) {
-    assert.ok(html.includes(asset));
-    assert.ok((await readFile(new URL(asset, site))).length > 0);
-  }
+test("Next workspace uses cloud persistence and the restored icon", async () => {
+  const source = await readFile(new URL("../web/components/Desk.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /localStorage|sessionStorage/);
+  assert.ok(source.includes("/api/workspace"));
+  assert.ok(source.includes("/api/ai/generate"));
+  assert.ok((await readFile(new URL("../web/public/study-icon.svg", import.meta.url))).length);
 });
 test("health identifies the app and source revision", async () => {
   const response = await worker.fetch(new Request("https://example.test/health"), { APP_ID: "study-desk", SOURCE_COMMIT: "example" });
