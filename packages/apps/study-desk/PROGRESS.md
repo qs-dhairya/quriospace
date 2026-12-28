@@ -1,17 +1,17 @@
 # Study Desk progress
 
-See [DESIGN.md](DESIGN.md) for the domain model, database boundaries and deployment instructions.
+See [DESIGN.md](DESIGN.md) for application architecture, domain model and deployment boundaries.
 
 - [x] Cloud-only workspace UI with serialized saves and visible retry
-- [x] Sidebar theme, settings placement, font choices and icon
-- [x] Entity pages and breadcrumbs
-- [x] Contextual AI drafts with review before acceptance
-- [x] Replace the unapplied snapshot/normalized migration pair with one initial domain migration
-- [x] Add shared learning items, learning spaces, memberships, typed item links, study session entities, preferences and AI provenance
-- [x] Keep the current UI persistence contract behind transactional RPCs
+- [x] App Router section routes and shared workspace layout
+- [x] Server-component route/layout boundaries with isolated client interactivity
+- [x] Reusable feature pages, shared UI components and focused client hooks
+- [x] Worker router, route handlers, services, validation and repository boundaries
+- [x] Contract tests for frontend and Worker module boundaries
+- [ ] Run CI build and tests for this revision
 - [ ] Execute the initial migration against the intended preview database
 - [ ] Validate SQL behavior, persistence, user isolation and concurrent save behavior
 - [ ] Wire Study Room timer lifecycle to durable study-session endpoints
-- [ ] Validate latest CI build/tests and deploy preview
-- [ ] Verify AI, mobile and accessibility behavior
+- [ ] Validate AI, mobile and accessibility behavior
+- [ ] Preview deployment and browser verification
 - [ ] Production approval
