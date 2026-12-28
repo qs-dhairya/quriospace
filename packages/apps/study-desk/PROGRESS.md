@@ -52,7 +52,7 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Restore the consumer workspace's default app ID to `demo`; Study Desk remains an explicitly selected app.
 - [x] Restore the documented Demo lifecycle shortcuts without removing Study Desk shortcuts.
 - [x] Extend the single `validate:workspace` sequence to resolve, test and build Study Desk as well as the registered Demo/Identity Hub/Idea Garden checks.
-- [x] Add `npm run studydesk:check` as the single entry point for the complete sequential validation.
+- [x] Use `npm run validate:workspace` as the single entry point; remove the redundant `studydesk:check` alias.
 - [ ] Run the complete validation sequence on this revision in GitHub Actions.
 
 ## Save and navigation repair
@@ -94,3 +94,9 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Remove duplicate flashcard row navigation and align metadata and documentation.
 - [ ] Run workspace validation on the cleanup commit and review results before merge.
 - [ ] Review deployment and migration status separately; no merge or deployment performed.
+
+## Naming cleanup
+
+- [x] Flatten the single Next.js workspace route group into `web/app`; keep shared shell in the root layout.
+- [x] Name the Worker persistence adapter `workspace-store.mjs` and update imports and tests.
+- [ ] Run `npm run validate:workspace` on this revision.

@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 import worker from "../worker/index.mjs";
 
 test("Next App Router separates section routes and shared client state", async () => {
-  const page = await readFile(new URL("../web/app/(workspace)/page.jsx", import.meta.url), "utf8");
-  const layout = await readFile(new URL("../web/app/(workspace)/layout.jsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../web/app/page.jsx", import.meta.url), "utf8");
+  const layout = await readFile(new URL("../web/app/layout.jsx", import.meta.url), "utf8");
   const provider = await readFile(new URL("../web/lib/workspace-context.jsx", import.meta.url), "utf8");
   assert.match(page, /OverviewPage/);
   assert.match(layout, /WorkspaceShell/);

@@ -1,6 +1,6 @@
 import { json, readJson, isSameOrigin } from "../lib/http.mjs";
 import { authenticatedUser } from "../services/identity.mjs";
-import { workspaceStore } from "../repositories/workspace-repository.mjs";
+import { workspaceStore } from "../workspace-store.mjs";
 export async function handleFocus(request, env, url) {
   if (!["GET", "POST"].includes(request.method)) return json({ error: "Method not allowed" }, 405);
   if (request.method === "POST" && !isSameOrigin(request, url)) return json({ error: "Invalid origin" }, 403);

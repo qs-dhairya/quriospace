@@ -1,8 +1,8 @@
 import { json, readJson, isSameOrigin } from "../lib/http.mjs";
 import { isWorkspaceSnapshot } from "../domain/workspace-schema.mjs";
 import { authenticatedUser } from "../services/identity.mjs";
-import { workspaceStore } from "../repositories/workspace-repository.mjs";
-import { WorkspaceStorageError } from "../repositories/workspace-repository.mjs";
+import { workspaceStore } from "../workspace-store.mjs";
+import { WorkspaceStorageError } from "../workspace-store.mjs";
 export async function handleWorkspace(request, env, url) {
   if (request.method !== "GET" && request.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (request.method === "POST" && !isSameOrigin(request, url)) return json({ error: "Invalid origin" }, 403);
