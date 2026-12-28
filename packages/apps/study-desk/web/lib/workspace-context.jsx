@@ -7,8 +7,13 @@ const Context = createContext(null);
 export function WorkspaceProvider({ children }) {
   const [workspace, setWorkspace] = useState(empty), [ready, setReady] = useState(false);
   const [user, setUser] = useState(null), [identityHubUrl, setIdentityHubUrl] = useState("");
-  const [status, setStatus] = useState("Connecting"), [notice, setNotice] = useState(""), [editor, setEditor] = useState(null);
+  const [status, setStatus] = useState("Connecting"), [notice, setNoticeText] = useState(""), [noticeKind, setNoticeKind] = useState("status");
+  const [editor, setEditor] = useState(null);
   const latest = useRef(empty()), queue = useRef(Promise.resolve()), revision = useRef(0);
+
+  const setNotice = useCallback((message, kind = "status") => {
+    setNoticeText(message || ""); setNoticeKind(kind);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -27,63 +32,70 @@ export function WorkspaceProvider({ children }) {
         const initial = normalize(result.workspace);
         latest.current = initial; setWorkspace(initial); setReady(true); setStatus("Saved");
       } catch (error) {
-        if (active) { setStatus("Unavailable"); setNotice(error.message || "Workspace unavailable. Try again."); }
+        if (active) { setStatus("Unavailable"); setNotice(error.message || "Workspace unavailable. Try again.", "error"); }
       }
     })();
     return () => { active = false; };
-  }, []);
+  }, [setNotice]);
 
   const updateWorkspace = useCallback(updater => {
-    if (!ready) return;
+    if (!ready) return Promise.reject(new Error("Your workspace is still loading. Please try again."));
     const next = typeof updater === "function" ? updater(latest.current) : updater;
     latest.current = next; setWorkspace(next);
-    const currentRevision = ++revision.current; setStatus("Saving…");
-    queue.current = queue.current.catch(() => {}).then(async () => {
-      try {
-        await apiPost("/api/workspace", { workspace: next });
-        if (currentRevision === revision.current) { setStatus("Saved"); setNotice(""); }
-      } catch {
-        if (currentRevision === revision.current) { setStatus("Save failed"); setNotice("Your latest changes could not be saved. Retry before leaving this page."); }
-      }
-    });
-  }, [ready]);
+    const currentRevision = ++revision.current; setStatus("Saving changes…");
+    const pending = queue.current.catch(() => undefined).then(() => apiPost("/api/workspace", { workspace: next }))
+      .then(() => {
+        if (currentRevision === revision.current) { setStatus("Saved"); setNotice("", "status"); }
+      }).catch(error => {
+        if (currentRevision === revision.current) {
+          setStatus("Save failed");
+          setNotice(error.message || "Your latest changes could not be saved. Retry before leaving this page.", "error");
+        }
+        throw error;
+      });
+    queue.current = pending;
+    return pending;
+  }, [ready, setNotice]);
 
-  const retrySave = useCallback(() => updateWorkspace(current => ({ ...current })), [updateWorkspace]);
+  const retrySave = useCallback(() => updateWorkspace(current => ({ ...current })).catch(() => undefined), [updateWorkspace]);
   const openEditor = useCallback((kind, item = null, defaults = {}) => setEditor({
     kind, id: item?.id || "", form: item ? { ...item } :
       { title: "", front: "", back: "", note: "", subject: "", due: "", collection_id: "", ...defaults }
   }), []);
   const closeEditor = useCallback(() => setEditor(null), []);
-  const saveEditor = useCallback(form => {
+  const saveEditor = useCallback(async form => {
     if (!editor) return;
     const { kind, id } = editor, item = { ...form, id: id || uid() };
-    updateWorkspace(current => ({ ...current, [kind]: id
-      ? current[kind].map(existing => existing.id === id ? item : existing) : [item, ...current[kind]] }));
+    const next = current => ({ ...current, [kind]: id
+      ? current[kind].map(existing => existing.id === id ? item : existing) : [item, ...current[kind]] });
+    await updateWorkspace(next);
     setEditor(null);
+    const route = kind === "collections" ? "/collections/" : kind === "flashcards" ? "/flashcards/" : "/schoolwork/";
+    window.location.assign(route + "?id=" + encodeURIComponent(item.id));
   }, [editor, updateWorkspace]);
   const deleteItem = useCallback((kind, id) => {
-    if (!window.confirm("Delete this item?")) return;
+    if (!window.confirm("Delete this " + (kind === "collections" ? "study space" : "item") + "?")) return;
     updateWorkspace(current => ({ ...current, [kind]: current[kind].filter(item => item.id !== id),
       ...(kind === "collections" ? {
         tasks: current.tasks.map(item => item.collection_id === id ? { ...item, collection_id: "" } : item),
         flashcards: current.flashcards.map(item => item.collection_id === id ? { ...item, collection_id: "" } : item)
-      } : {}) }));
+      } : {}) })).catch(() => undefined);
   }, [updateWorkspace]);
   const toggleTask = useCallback(task => updateWorkspace(current => ({
     ...current, tasks: current.tasks.map(item => item.id === task.id ? { ...item, done: !item.done } : item)
-  })), [updateWorkspace]);
+  })).catch(() => undefined), [updateWorkspace]);
   const signIn = useCallback(() => {
-    if (!identityHubUrl) { setNotice("Account configuration unavailable."); return; }
+    if (!identityHubUrl) { setNotice("Account configuration unavailable.", "error"); return; }
     const target = new URL("/", identityHubUrl);
     target.searchParams.set("mode", user ? "account" : "login");
     target.searchParams.set("returnTo", window.location.href);
     window.location.assign(target.href);
-  }, [identityHubUrl, user]);
+  }, [identityHubUrl, user, setNotice]);
 
-  const value = useMemo(() => ({ workspace, ready, user, status, notice, editor, setNotice,
+  const value = useMemo(() => ({ workspace, ready, user, status, notice, noticeKind, editor, setNotice,
     updateWorkspace, retrySave, openEditor, closeEditor, saveEditor, deleteItem, toggleTask, signIn }),
-    [workspace, ready, user, status, notice, editor, updateWorkspace, retrySave, openEditor,
-      closeEditor, saveEditor, deleteItem, toggleTask, signIn]);
+    [workspace, ready, user, status, notice, noticeKind, editor, setNotice, updateWorkspace, retrySave,
+      openEditor, closeEditor, saveEditor, deleteItem, toggleTask, signIn]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useWorkspace() {

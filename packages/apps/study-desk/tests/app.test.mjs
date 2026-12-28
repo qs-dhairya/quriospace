@@ -13,6 +13,24 @@ test("Next App Router separates section routes and shared client state", async (
   assert.doesNotMatch(provider, /localStorage|sessionStorage/);
 });
 
+test("workspace resources use refresh-safe addressable detail URLs", async () => {
+  const root = new URL("../web/", import.meta.url);
+  const [route, work, spaces, cards, taskList, cardList] = await Promise.all([
+    readFile(new URL("lib/use-route-id.js", root), "utf8"),
+    readFile(new URL("features/schoolwork/SchoolworkPage.jsx", root), "utf8"),
+    readFile(new URL("features/collections/CollectionsPage.jsx", root), "utf8"),
+    readFile(new URL("features/flashcards/FlashcardsPage.jsx", root), "utf8"),
+    readFile(new URL("components/shared/TaskList.jsx", root), "utf8"),
+    readFile(new URL("components/shared/FlashcardList.jsx", root), "utf8")
+  ]);
+  assert.match(route, /window\.location\.search/);
+  assert.match(work, /useRouteId/);
+  assert.match(spaces, /useRouteId/);
+  assert.match(cards, /useRouteId/);
+  assert.match(taskList, /\/schoolwork\/\?id=/);
+  assert.match(cardList, /\/flashcards\/\?id=/);
+});
+
 test("health identifies app and source revision", async () => {
   const response = await worker.fetch(new Request("https://example.test/health"), { APP_ID: "study-desk", SOURCE_COMMIT: "example" });
   assert.deepEqual(await response.json(), { application: "study-desk", status: "ok", sourceCommit: "example" });
@@ -33,4 +51,20 @@ test("unknown API routes are not forwarded to static assets", async () => {
 test("identity session route remains read-only", async () => {
   const response = await worker.fetch(new Request("https://example.test/api/identity/session", { method: "POST" }), {});
   assert.equal(response.status, 405);
+});
+
+test("AI request validation and provider failures have separate error paths", async () => {
+  const route = await readFile(new URL("../worker/routes/ai.mjs", import.meta.url), "utf8");
+  assert.match(route, /let input;\s*try\s*\{\s*input = await readJson\(request\)/);
+  assert.match(route, /AI drafting is temporarily unavailable/);
+  assert.doesNotMatch(route, /error instanceof SyntaxError \|\| error instanceof TypeError/);
+});
+
+test("workspace saves are awaitable and editor save does not close before persistence", async () => {
+  const provider = await readFile(new URL("../web/lib/workspace-context.jsx", import.meta.url), "utf8");
+  const editor = await readFile(new URL("../web/components/shared/ItemEditorDialog.jsx", import.meta.url), "utf8");
+  assert.match(provider, /await updateWorkspace\(next\)/);
+  assert.match(provider, /window\.location\.assign\(route/);
+  assert.match(editor, /await saveEditor\(form\)/);
+  assert.match(editor, /Saving your/);
 });

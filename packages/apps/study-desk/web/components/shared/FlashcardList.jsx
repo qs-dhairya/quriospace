@@ -2,10 +2,11 @@
 import { useWorkspace } from "../../lib/workspace-context";
 export default function FlashcardList({ cards }) {
   const { workspace, openEditor, deleteItem } = useWorkspace();
-  if (!cards.length) return <p className="empty">No flashcards yet.</p>;
-  return <div className="list">{cards.map(card => <article className="item" key={card.id}>
-    <div className="grow"><strong>{card.front}</strong><small>{workspace.collections.find(item => item.id === card.collection_id)?.title || "Unfiled"}</small>
-      <details><summary>Reveal answer</summary><p>{card.back}</p></details></div>
-    <button onClick={() => openEditor("flashcards", card)}>Edit</button><button onClick={() => deleteItem("flashcards", card.id)}>Delete</button>
+  if (!cards.length) return <div className="empty-state"><strong>No flashcards here yet.</strong><p>Capture one useful question and its answer.</p></div>;
+  return <div className="list resource-list">{cards.map(card => <article className="item resource-row flashcard-row" key={card.id}>
+    <div className="grow"><span className="eyebrow">QUESTION</span><a className="link resource-link" href={"/flashcards/?id=" + encodeURIComponent(card.id)}>{card.front}</a>
+      <small>{workspace.collections.find(item => item.id === card.collection_id)?.title || "Unfiled"}</small></div>
+    <div className="resource-row-actions"><a className="button-link subtle-link" href={"/flashcards/?id=" + encodeURIComponent(card.id)}>Open</a>
+      <button onClick={() => openEditor("flashcards", card)}>Edit</button><button onClick={() => deleteItem("flashcards", card.id)}>Delete</button></div>
   </article>)}</div>;
 }

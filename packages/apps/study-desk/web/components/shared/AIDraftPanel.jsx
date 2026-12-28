@@ -1,29 +1,47 @@
 "use client";
+import { useState } from "react";
 import { useAiDraft } from "../../lib/use-ai-draft";
 import { useWorkspace } from "../../lib/workspace-context";
 export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
   const { user, updateWorkspace, setNotice } = useWorkspace();
-  const { topic, setTopic, draft, busy, error, generate } = useAiDraft(mode);
+  const initialTopic = mode === "breakdown" && task ? task.title + "\n" + (task.note || "") : "";
+  const { topic, setTopic, draft, busy, error, generate } = useAiDraft(mode, initialTopic);
+  const [accepting, setAccepting] = useState(false), [acceptError, setAcceptError] = useState("");
   const cards = mode === "cards";
-  function accept() {
+  async function accept() {
+    if (!draft || accepting) return;
+    setAccepting(true); setAcceptError("");
     const key = cards ? "flashcards" : "tasks";
     const items = draft.items.map(item => ({ ...item, id: crypto.randomUUID(),
       collection_id: collectionId || task?.collection_id || "", ...(cards ? {} : { done: false }) }));
-    updateWorkspace(current => ({ ...current, [key]: [...items, ...current[key]] }));
-    setNotice("Draft added to your workspace."); onClose();
+    try {
+      await updateWorkspace(current => ({ ...current, [key]: [...items, ...current[key]] }));
+      setNotice(cards ? "Flashcards added to your workspace." : "Study steps added to your work.");
+      onClose();
+    } catch (cause) { setAcceptError(cause.message || "The draft could not be saved. Please retry."); }
+    finally { setAccepting(false); }
   }
-  return <section className="panel ai"><h2>{cards ? "Generate flashcards" : mode === "breakdown" ? "Break down task" : "Draft study plan"}</h2>
-    <p>Review the draft before adding it. Registered accounts are required.</p>
+  return <section className="panel ai ai-draft-panel">
+    <div className="section-heading"><div><p className="eyebrow">A LITTLE HELP FROM AI</p>
+      <h2>{cards ? "Make a set of flashcards" : mode === "breakdown" ? "Break the work into steps" : "Draft a study plan"}</h2></div>
+      <button type="button" aria-label="Close AI panel" onClick={onClose} disabled={busy || accepting}>×</button></div>
+    <p>Start with your own topic. Review every suggestion before adding it to your workspace.</p>
     {!user || user.isAnonymous !== false ? <p className="empty">Sign in with a registered account to use AI drafting.</p> : <>
-      <form onSubmit={generate}><label>Topic or task<textarea required maxLength={2000}
-        value={topic || (mode === "breakdown" && task ? task.title + "\n" + (task.note || "") : "")}
-        onChange={event => setTopic(event.target.value)} /></label>
-        <button className="primary" disabled={busy}>{busy ? "Generating…" : "Generate draft"}</button></form>
-      {error && <p role="alert">{error}</p>}
-      {draft && <div className="draft"><h3>{draft.title}</h3>{draft.items.map((item, index) =>
-        <p key={index}><strong>{item.title || item.front}</strong><br />{item.note || item.back}</p>)}
-        <button className="primary" onClick={accept}>Add to workspace</button></div>}
+      <form onSubmit={generate}><label>Topic or task<textarea required maxLength={2000} value={topic}
+        onChange={event => setTopic(event.target.value)} placeholder="What would you like help studying?" /></label>
+        <button className="primary" type="submit" disabled={busy || accepting}>{busy ? "Generating your draft…" : "Generate draft"}</button></form>
+      {busy && <div className="processing-state" role="status"><span className="spinner" />Putting together a useful starting point…</div>}
+      {error && <p className="inline-error" role="alert">{error}</p>}
+      {draft && <div className="draft-review"><div><p className="eyebrow">YOUR DRAFT</p><h3>{draft.title}</h3><p className="page-lede">Take a look and make changes before adding it.</p></div>
+        <div className={cards ? "draft-items draft-cards" : "draft-items"}>{draft.items.map((item, index) => <article className="draft-card" key={index}>
+          <span className="draft-number">{String(index + 1).padStart(2, "0")}</span>
+          <div>{cards ? <><span className="eyebrow">QUESTION</span><h4>{item.front}</h4><span className="eyebrow">ANSWER</span><p>{item.back}</p></> :
+            <><h4>{item.title}</h4><p>{item.note}</p></>}</div>
+        </article>)}</div>
+        {acceptError && <p className="inline-error" role="alert">{acceptError}</p>}
+        <button className="primary" onClick={accept} disabled={accepting || busy}>{accepting ? "Saving draft…" : "Add reviewed draft"}</button>
+      </div>}
     </>}
-    <button onClick={onClose}>Close</button>
+    <div className="actions"><button type="button" onClick={onClose} disabled={busy || accepting}>Close</button></div>
   </section>;
 }

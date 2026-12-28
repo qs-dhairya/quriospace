@@ -15,7 +15,7 @@ export function normalize(value) {
   return data;
 }
 export const navigation = [
-  { label: "Overview", href: "/" }, { label: "Collections", href: "/collections/" },
-  { label: "Schoolwork", href: "/schoolwork/" }, { label: "Study room", href: "/study-room/" },
+  { label: "Overview", href: "/" }, { label: "Study spaces", href: "/collections/" },
+  { label: "My work", href: "/schoolwork/" }, { label: "Study room", href: "/study-room/" },
   { label: "Flashcards", href: "/flashcards/" }
 ];

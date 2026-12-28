@@ -1,51 +1,62 @@
 # Study Desk
 
-Study Desk is a cloud-first learning workspace. The browser is a Next.js App Router static export; Cloudflare Worker routes provide authenticated runtime APIs and server-only access to Supabase and AI services.
+Study Desk is a calm, cloud-first learning workspace. The product language follows the original app: practical, encouraging and personal without being noisy. Its visual foundation uses the original Trebuchet-style typography, quiet paper surfaces, a restrained blue accent and short, supportive writing such as “Make room to learn” and “Small steps count.”
+
+## Information architecture
+
+- **Overview** — a clear view of what is next.
+- **Study spaces** — subject or project containers for related schoolwork and revision.
+- **My work** — actionable assignments and tasks.
+- **Study room** — guided study and focus sessions.
+- **Flashcards** — active-recall material.
+- **Settings** — personal display preferences.
+
+These names intentionally describe different roles: a space organizes, work gets done, and flashcards support practice. They are not forced into one artificial taxonomy.
+
+## Addressable resources
+
+The app is deployed as a Next.js static export served by Cloudflare Worker Assets. User-owned resource IDs are not known at build time, so dynamic path segments cannot be statically enumerated. Resource detail pages therefore use stable query-addressed URLs on their section routes, for example /schoolwork/?id=<item-id>, /collections/?id=<space-id>, and /flashcards/?id=<card-id>. These URLs work on direct navigation, refresh and browser history without requiring a request-time Next.js server route.
+
+Lists remain useful indexes. Every resource opens a dedicated detail view with breadcrumbs, actions and a stable address. Cross-links use the same detail URLs.
+
+## Shared interaction patterns
+
+The workspace shell owns navigation, save status, error alerts and responsive layout. Shared resource lists, detail headers, breadcrumbs, editors, AI draft review, empty states and processing feedback are used across content types. New types should implement the same list/detail contract and supply only their type-specific fields and content.
+
+Writes are optimistic but awaitable. The editor remains open until the Worker confirms persistence; errors remain visible and actionable. Background changes report save status and expose retry. AI output is a reviewable draft and is never saved until the user accepts it.
 
 ## Application architecture
 
-### Web application
+The browser is a Next.js App Router static export; Cloudflare Worker routes provide authenticated runtime APIs and server-only access to Supabase and AI services. Layouts and route entry points remain server components by default. Interactivity is isolated to client components. Static export is intentional: request-time Next.js route handlers and server actions are not available in this deployment model.
 
-The App Router generates a distinct static route for each workspace section. The root layout owns document metadata and the shared workspace provider; the workspace route-group layout owns the common shell. Each section has its own route and feature entry point. Feature pages compose shared components. A workspace context owns loading, serialized persistence, identity state and editing actions. Small hooks isolate reusable behavior such as the focus timer and AI draft lifecycle.
-
-Layouts and route entry points remain server components by default. Interactivity is isolated to client components. Static export is intentional: request-time Next.js route handlers and server actions are not available in this deployment model. Runtime data access remains behind the Worker API.
-
-### Worker backend
-
-The Worker is a composition root. `router.mjs` maps paths to route handlers; `routes/` owns HTTP behavior; `services/` owns identity and AI orchestration; `domain/` owns request validation; `repositories/` owns persistence adapters; and `lib/` owns HTTP primitives.
-
-The browser never receives Supabase service credentials. User identity is derived from the verified Identity Hub session.
+The Worker is a composition root. router.mjs maps paths to route handlers; routes/ owns HTTP behavior; services/ owns identity and AI orchestration; domain/ owns request validation; repositories/ owns persistence adapters; and lib/ owns HTTP primitives. The browser never receives Supabase service credentials.
 
 ## Domain model
 
-The UI is a set of views over shared learning data, not separate storage silos. Overview aggregates activity; Collections organizes learning spaces; Schoolwork and Flashcards present typed learning items; Study Room is a time-bound activity workflow; Settings stores preferences.
+The UI is a set of views over shared learning data, not separate storage silos. Overview aggregates activity; Study spaces organize learning; My work and Flashcards present typed learning items; Study room is a time-bound activity workflow; Settings stores preferences.
 
 ## Database model
 
 | Entity | Purpose |
 | --- | --- |
-| `learning_items` | Shared identity, ownership, type, title, status, ordering and timestamps. |
-| `learning_spaces` | Durable organizational contexts such as subjects, courses, projects and folders. |
-| `space_items` | Many-to-many membership without content copies. |
-| `study_sessions` | Time-bound activity, status, start/end, duration and optional space context. |
-| `user_preferences` | User-scoped display and workspace preferences. |
+| learning_items | Shared identity, ownership, type, title, status, ordering and timestamps. |
+| learning_spaces | Durable organizational contexts such as subjects, courses, projects and folders. |
+| space_items | Many-to-many membership without content copies. |
+| study_sessions | Time-bound activity, status, start/end, duration and optional space context. |
+| user_preferences | User-scoped display and workspace preferences. |
 
 Common ownership, filtering, sorting and lifecycle fields remain relational. Type-specific data is validated JSONB; promote complex or frequently queried type data into detail tables when justified.
 
 ## Persistence and AI
 
-`save_workspace` and `load_workspace` preserve the current UI compatibility shape while mapping collections to learning spaces and schoolwork/flashcards to learning items. The Worker repository adapter isolates database RPC details from HTTP handlers.
+save_workspace and load_workspace preserve the current UI compatibility shape while mapping study spaces to learning spaces and schoolwork/flashcards to learning items. The Worker repository adapter isolates database RPC details from HTTP handlers.
 
-AI output is a draft first. The user reviews and accepts it; accepted content becomes ordinary workspace content. Generation is isolated in a Worker service and output is validated before returning to the browser.
-
-The Study Room timer uses durable focus-session RPCs; environment-backed validation remains pending.
+AI output is a draft first. The user reviews and accepts it; accepted content becomes ordinary workspace content. Request validation is separated from provider execution so provider failures are reported as service failures rather than malformed browser input.
 
 ## Security and deployment
 
-All domain tables have RLS enabled. Browser roles have no table or RPC access. The Worker derives `user_id` from the verified Identity Hub session and uses the service-role key server-side only. The Next.js static export is served through Worker Assets; runtime APIs are handled by Worker routes.
-
-SQL execution against Supabase, authenticated persistence/isolation, preview deployment, AI, mobile and accessibility still require environment-backed validation.
+All domain tables have RLS enabled. Browser roles have no table or RPC access. The Worker derives user_id from the verified Identity Hub session and uses the service-role key server-side only. The Next.js static export is served through Worker Assets; runtime APIs are handled by Worker routes.
 
 ## Migration history
 
-The sole initial migration is `001_workspace.sql`. The empty preview Study Desk schema was explicitly reset before consolidation. Do not apply this rewritten initial migration to an existing populated schema or an environment with the old migration ledger. Production rollout requires a separate migration plan and approval.
+The sole initial migration is 001_workspace.sql. The empty preview Study Desk schema was explicitly reset before consolidation. Do not apply this rewritten initial migration to an existing populated schema or an environment with the old migration ledger. Production rollout requires a separate migration plan and approval.
