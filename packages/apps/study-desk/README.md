@@ -14,13 +14,19 @@ A calm, browser-based space to organize schoolwork, plan study sessions, practis
 
 ## Data and privacy
 
-Study Desk does not require an account, database or network service. Tasks, flashcards, study preferences and profile settings are stored in this browser using localStorage under the `curiospace:study-desk:v1` key. Data does not sync between browsers or devices. Clearing this site's browser data removes the saved information.
+Study Desk uses the shared Creator Workspace Identity Hub for guest sessions and registered email/password accounts. Authentication is handled centrally by `@creator-workspace/capability-identity`; Study Desk does not create a separate auth provider or store provider tokens. Tasks, flashcards, study preferences and profile settings remain stored in this browser using localStorage under the `curiospace:study-desk:v1` key. Signing in does not currently sync study content between browsers or devices. Clearing this site's browser data removes the locally saved study information.
 
-Do not use a shared or public device for private notes. The app does not send study content to an AI service.
+The app's shared identity is not an authorization system for study content; the current study content remains local to the browser and is not uploaded. Do not use a shared or public device for private notes. The app does not send study content to an AI service.
+
+## Identity configuration
+
+The build receives the public Identity Hub URL through `APP_CONFIG_IDENTITY_HUB_URL`. The Worker requires the `IDENTITY_HUB` Service Binding plus `IDENTITY_HUB_HOST` and `IDENTITY_COOKIE_NAME` runtime variables. Preview binds to `identity-hub-preview` and uses the preview cookie name `cw_identity_preview`; Production binds to `identity-hub` and uses `cw_identity`. The Hub must allow the exact HTTPS Study Desk origin in `IDENTITY_ALLOWED_APP_ORIGINS`, and both apps must share the configured parent cookie domain. See the Creator Workspace [identity architecture](https://github.com/quriospace/creator-workspace/blob/main/docs/IDENTITY.md).
+
+The Hub owns login, guest access, account management, password recovery and logout. The consumer Worker forwards only the opaque shared cookie to the Hub; provider refresh tokens never reach Study Desk.
 
 ## Run locally
 
-Open `index.html` in a modern browser. The project has no package installation or build step.
+Install the workspace dependencies and build Study Desk using the consumer workspace commands. Opening the static `site/index.html` directly does not provide the Worker session endpoint or an allowed HTTPS return origin, so shared sign-in must be verified through a configured HTTPS deployment preview.
 
 ## CurioSpace
 

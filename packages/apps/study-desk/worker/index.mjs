@@ -1,3 +1,7 @@
+import { createIdentitySessionHandler } from "@creator-workspace/capability-identity";
+
+const handleIdentitySession = createIdentitySessionHandler();
+
 export function createWorker() {
   return {
     async fetch(request, env) {
@@ -17,6 +21,8 @@ export function createWorker() {
           },
         );
       }
+
+      if (url.pathname === "/api/identity/session") return handleIdentitySession(request, env);
 
       if (request.method !== "GET" && request.method !== "HEAD") {
         return Response.json(

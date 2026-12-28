@@ -1,3 +1,10 @@
+import { createIdentityClient } from "./identity.mjs";
+import publicConfig from "./config.js";
+
+const identityClient = publicConfig.identityHubUrl
+  ? createIdentityClient({ identityHubUrl: publicConfig.identityHubUrl })
+  : null;
+
 (() => {
   const STORAGE_KEY = 'curiospace:study-desk:v1';
   const DEFAULT_WELCOME_MESSAGE = 'Keep track of what’s on your plate, then take it one step at a time.';
@@ -9,6 +16,7 @@
   const today = new Date();
   const isoToday = localDate(today);
   let state = loadState();
+  let identityUser = null;
   let currentFilter = 'all';
   let sortMode = 'due';
   let timerSeconds = 20 * 60;
@@ -69,6 +77,27 @@
     const name = state.profileName.trim();
     button.textContent = name ? name.charAt(0).toUpperCase() : '✿';
     button.setAttribute('aria-label', name ? `Open settings for ${name}` : 'Open settings menu');
+  }
+  function updateIdentityMenu() {
+    const button = $('#identity-open');
+    if (!button) return;
+    button.disabled = !identityClient;
+    button.textContent = !identityClient
+      ? 'Account sign-in unavailable'
+      : identityUser ? 'Manage account →' : 'Sign in / continue as guest →';
+    button.title = identityClient
+      ? identityUser ? (identityUser.email || (identityUser.isAnonymous ? 'Guest identity' : 'Workspace account')) : 'Open the shared Creator Workspace Identity Hub'
+      : 'Identity Hub URL is not configured for this deployment';
+  }
+  async function refreshIdentity() {
+    if (!identityClient) { updateIdentityMenu(); return; }
+    try {
+      const session = await identityClient.getSession();
+      identityUser = session.user || null;
+    } catch {
+      // Keep account navigation available if the session endpoint is temporarily unavailable.
+    }
+    updateIdentityMenu();
   }
   function applyProfileSettings() {
     document.body.dataset.theme = AVAILABLE_THEMES.includes(state.theme) ? state.theme : 'blue';
@@ -683,6 +712,14 @@
     $('#profile-open').setAttribute('aria-expanded', String(!menu.hidden));
     if (!menu.hidden) $('#profile-settings-open').focus();
   });
+  $('#identity-open').addEventListener('click', () => {
+    if (!identityClient) {
+      showToast('Shared sign-in is not configured for this deployment.');
+      return;
+    }
+    const mode = identityUser ? 'account' : 'login';
+    location.assign(identityClient.getAuthUrl({ mode, returnTo: location.href }));
+  });
   $('#profile-settings-open').addEventListener('click', () => {
     $('#profile-menu').hidden = true;
     $('#profile-open').setAttribute('aria-expanded', 'false');
@@ -725,13 +762,13 @@
   window.addEventListener('storage', event => {
     if (event.key === STORAGE_KEY || event.key === null) refreshFromStorage();
   });
-  window.addEventListener('focus', refreshFromStorage);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFromStorage(); });
+  window.addEventListener('focus', () => { refreshFromStorage(); refreshIdentity(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshFromStorage(); refreshIdentity(); } });
 
   const initialView = location.hash.replace('#', '');
   showView(['overview', 'work', 'study', 'flashcards', 'games'].includes(initialView) ? initialView : 'overview');
   if (state.topic) $('#topic-input').value = state.topic;
   $('#study-subject').value = state.studySubject;
-  updateProfileButton(); applyProfileSettings(); drawTasks(); drawFlashcards(); setTimerDisplay();
+  updateProfileButton(); applyProfileSettings(); drawTasks(); drawFlashcards(); setTimerDisplay(); refreshIdentity();
 })();
 
