@@ -89,15 +89,6 @@
       }
     },
     "capabilities": {
-      "data": {
-        "package": "@creator-workspace/capability-data",
-        "version": "^1.0.0",
-        "config": {
-          "tables": [
-            "workspaces"
-          ]
-        }
-      },
       "ai": {
         "package": "@creator-workspace/capability-ai",
         "version": "^1.0.0"
@@ -105,14 +96,6 @@
     },
     "runtime": {
       "providers": {
-        "data": {
-          "provider": "@creator-workspace/provider-supabase-data",
-          "config": {
-            "urlEnv": "SUPABASE_URL",
-            "serviceRoleKeyEnv": "SUPABASE_SERVICE_ROLE_KEY",
-            "schema": "study_desk"
-          }
-        },
         "ai": {
           "provider": "@creator-workspace/provider-cloudflare-ai",
           "config": {
@@ -142,8 +125,6 @@
   "dependencies": {
     "@creator-workspace/capability-identity": "^1.0.0",
     "@creator-workspace/capability-ai": "^1.0.0",
-    "@creator-workspace/capability-data": "^1.0.0",
-    "@creator-workspace/provider-cloudflare-ai": "^1.0.0",
-    "@creator-workspace/provider-supabase-data": "^1.0.0"
+    "@creator-workspace/provider-cloudflare-ai": "^1.0.0"
   }
-}
+}\n
