@@ -27,11 +27,8 @@ The UI is a set of views over shared learning data, not separate storage silos. 
 | `learning_items` | Shared identity, ownership, type, title, status, ordering and timestamps. |
 | `learning_spaces` | Durable organizational contexts such as subjects, courses, projects and folders. |
 | `space_items` | Many-to-many membership without content copies. |
-| `item_links` | Typed semantic relationships between items. |
 | `study_sessions` | Time-bound activity, status, start/end, duration and optional space context. |
-| `session_items` | Items covered in a study session. |
 | `user_preferences` | User-scoped display and workspace preferences. |
-| `ai_generation_runs` | Minimal generation provenance. |
 
 Common ownership, filtering, sorting and lifecycle fields remain relational. Type-specific data is validated JSONB; promote complex or frequently queried type data into detail tables when justified.
 
@@ -41,7 +38,7 @@ Common ownership, filtering, sorting and lifecycle fields remain relational. Typ
 
 AI output is a draft first. The user reviews and accepts it; accepted content becomes ordinary workspace content. Generation is isolated in a Worker service and output is validated before returning to the browser.
 
-The Study Room timer is still client-side; durable session lifecycle endpoints and UI wiring remain follow-up work.
+The Study Room timer uses durable focus-session RPCs; environment-backed validation remains pending.
 
 ## Security and deployment
 
@@ -51,8 +48,4 @@ SQL execution against Supabase, authenticated persistence/isolation, preview dep
 
 ## Migration history
 
-001_workspace.sql and 002_normalize_workspace.sql are immutable historical migrations.
-003_learning_workspace.sql upgrades the normalized legacy tables to the shared
-learning domain and retains legacy tables for recovery. It backfills in one
-transaction; invalid or duplicate UUIDs must be resolved before retrying.
-Do not run old and new application versions against the same database after cutover.
+The sole initial migration is `001_workspace.sql`. The empty preview Study Desk schema was explicitly reset before consolidation. Do not apply this rewritten initial migration to an existing populated schema or an environment with the old migration ledger. Production rollout requires a separate migration plan and approval.

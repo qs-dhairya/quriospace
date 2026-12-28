@@ -37,3 +37,7 @@ Restored the original 001 and 002 migration files from Git history. The domain
 schema is now a forward migration, 003, with legacy data backfill. Verify the
 ledger checksums and plan against the intended preview database before applying.
 No database operation was performed by this change.
+
+## Initial migration consolidation
+
+Preview Study Desk schema was reset after all application tables were confirmed empty. The initial migration now creates only learning spaces, learning items, membership, study sessions and preferences. Fresh migration, build, preview deployment and authenticated UI validation remain pending. Do not reuse this reset procedure on populated environments.
