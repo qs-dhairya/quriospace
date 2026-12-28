@@ -7,10 +7,10 @@ Run these commands from this repository root. The root scripts are the consumer-
 Run the complete validation sequence for the consumer workspace, Demo, Identity Hub, Idea Garden and Study Desk:
 
 ~~~sh
-npm run studydesk:check
+npm run validate:workspace
 ~~~
 
-This checks the root workspace and registered application integration without deploying apps or running live tests against deployed infrastructure. The shortcut runs the maintained validation sequence once, in order, and stops on the first failure. It includes workspace tests/builds, app discovery and the Demo and Study Desk CLI test/build lifecycles. No deployment or live tests are performed.
+This checks the root workspace and registered application integration without deploying apps or running live tests against deployed infrastructure. The `studydesk:check` alias runs the same `validate:workspace` sequence. The sequence runs once, in order, and stops on the first failure. It includes workspace tests/builds, app discovery and the Demo and Study Desk CLI test/build lifecycles. No deployment or live tests are performed.
 
 ## Demo shortcuts
 
