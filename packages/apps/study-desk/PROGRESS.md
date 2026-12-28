@@ -41,3 +41,17 @@ No database operation was performed by this change.
 ## Initial migration consolidation
 
 Preview Study Desk schema was reset after all application tables were confirmed empty. The initial migration now creates only learning spaces, learning items, membership, study sessions and preferences. Fresh migration, build, preview deployment and authenticated UI validation remain pending. Do not reuse this reset procedure on populated environments.
+
+## Workspace endpoint validation
+
+- Preview GET /api/workspace returned 503 after identity verification.
+- Live smoke tests previously checked only health and static HTML.
+- Worker now logs sanitized storage failure category, HTTP status and PostgREST
+  code, without credentials, user IDs or payloads.
+- Added empty RPC and diagnostic contract tests. Execution is pending.
+- Live tests support an optional authenticated workspace probe using the
+  STUDY_DESK_TEST_SESSION_COOKIE runner secret; without it workspaceVerified
+  is false. Never commit or print session cookies.
+- Next: deploy preview and verify authenticated load and persistence. If it
+  fails, inspect workspace.storage.failed in Worker logs. Schema exposure and
+  runtime bindings remain unverified. No database reset is required.
