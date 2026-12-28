@@ -86,3 +86,11 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Only persisted records display a type above their name; navigation labels are centered.
 - [x] Place Generate draft and Close side by side, with wrapping on narrow screens.
 - [ ] Verify preview and workspace checks.
+
+## Final review preparation
+- [x] User confirmed the first-version preview is satisfactory.
+- [x] Remove disposable demo and its shortcuts; retain shared platform operations.
+- [x] Consolidate workspace repository adapter and remove unused schoolwork feature; retain the old URL as a compatibility route.
+- [x] Remove duplicate flashcard row navigation and align metadata and documentation.
+- [ ] Run workspace validation on the cleanup commit and review results before merge.
+- [ ] Review deployment and migration status separately; no merge or deployment performed.

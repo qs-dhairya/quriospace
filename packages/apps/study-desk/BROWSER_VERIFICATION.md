@@ -3,9 +3,9 @@
 ## Core journeys
 
 - Open Overview and confirm the workspace shell renders without page errors.
-- Navigate directly to Collections, Schoolwork, Study Room, Flashcards and Settings.
-- Add, edit, complete and delete schoolwork; reload and confirm cloud persistence.
-- Create a collection and associate schoolwork and flashcards with it.
+- Navigate directly to Study spaces, Tasks, Study Room, Flashcards and Settings.
+- Add, edit, complete and delete tasks; reload and confirm cloud persistence.
+- Create a collection and associate tasks and flashcards with it.
 - Create a flashcard, reveal its answer and reload.
 - Generate a study draft with a registered account and review it before acceptance.
 - Start, pause and reset the focus timer.

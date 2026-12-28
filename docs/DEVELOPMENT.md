@@ -4,34 +4,13 @@ Run these commands from this repository root. The root scripts are the consumer-
 
 ## Workspace validation
 
-Run the complete validation sequence for the consumer workspace, Demo, Identity Hub, Idea Garden and Study Desk:
+Run the complete validation sequence for the consumer workspace, Identity Hub, Idea Garden and Study Desk:
 
 ~~~sh
 npm run validate:workspace
 ~~~
 
-This checks the root workspace and registered application integration without deploying apps or running live tests against deployed infrastructure. The `studydesk:check` alias runs the same `validate:workspace` sequence. The sequence runs once, in order, and stops on the first failure. It includes workspace tests/builds, app discovery and the Demo and Study Desk CLI test/build lifecycles. No deployment or live tests are performed.
-
-## Demo shortcuts
-
-The disposable demo shortcuts supply the app ID, Preview profile and `.env.preview`. Configure that file first:
-
-~~~sh
-npm run demo:resolve
-npm run demo:validate
-npm run demo:build
-npm run demo:test
-npm run demo:test:live
-npm run demo:deploy:dry-run
-npm run demo:deploy
-~~~
-
-- `demo:resolve` resolves the demo app.
-- `demo:validate` validates the consumer-owned demo package.
-- `demo:build` and `demo:test` run its local lifecycle.
-- `demo:test:live` verifies an already deployed Preview app.
-- `demo:deploy:dry-run` performs deployment preflight without uploading.
-- `demo:deploy` deploys to Preview and verifies the returned URL.
+This checks the root workspace and registered application integration without deploying apps or running live tests against deployed infrastructure. The `studydesk:check` alias runs the same `validate:workspace` sequence. The sequence runs once, in order, and stops on the first failure. It includes workspace tests/builds, app discovery and the Study Desk CLI test/build lifecycles. No deployment or live tests are performed.
 
 The Identity Hub shortcuts deploy the shared identity application into this workspace's Preview account:
 
@@ -70,7 +49,7 @@ For Idea Garden:
 
 ## Creating your own apps
 
-Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep each application's manifest, Worker/browser code, build/test declarations, deployment profiles and migrations with its source workspace. Register or add the application according to the [Creator Workspace consumer setup guide](https://github.com/quriospace/creator-workspace/blob/main/governance/CONSUMER_SETUP.md).
+Keep each application's manifest, Worker/browser code, build/test declarations, deployment profiles and migrations with its source workspace. Register or add the application according to the [Creator Workspace consumer setup guide](https://github.com/quriospace/creator-workspace/blob/main/governance/CONSUMER_SETUP.md).
 
 ## Troubleshooting
 
@@ -82,4 +61,4 @@ Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep ea
 
 ## Study Desk
 
-Study Desk is a static, browser-local app imported from quriospace/quriospace-archived at bb50a01f991797db1241d224993106cce8e2cdf4. Its source and verification checklist live in `packages/apps/study-desk`. Resolve, test and build with the standard `app:*` commands using `--app study-desk`. Preview and production use separate Worker profiles. No deployment or browser verification has been performed as part of the import. Browser storage is origin-scoped; the old site's data is not automatically transferred.
+Study Desk is a cloud-first learning workspace with a static Next.js export and a Worker API. Its source, migrations and verification checklist live in `packages/apps/study-desk`. Database migrations are explicit operations; deployment does not apply them. See the app README for commands and validation status.

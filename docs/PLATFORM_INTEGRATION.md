@@ -10,7 +10,7 @@ The root `package.json` registers the platform checkout:
 {
   "creatorWorkspace": {
     "contractVersion": 1,
-    "appId": "demo",
+    "appId": "study-desk",
     "workspaces": [
       {
         "path": "../creator-workspace",

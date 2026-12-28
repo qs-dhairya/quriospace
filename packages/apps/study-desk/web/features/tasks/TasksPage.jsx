@@ -5,7 +5,7 @@ import { useRouteId } from "../../lib/use-route-id";
 import TaskList from "../../components/shared/TaskList";
 import InlineItemEditor from "../../components/shared/InlineItemEditor";
 import AIDraftPanel from "../../components/shared/AIDraftPanel";
-export default function TaskPage() {
+export default function TasksPage() {
   const { workspace, openEditor, deleteItem, toggleTask } = useWorkspace();
   const selectedId = useRouteId();
   const [aiMode, setAiMode] = useState("");

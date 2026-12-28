@@ -33,7 +33,6 @@ For application-specific setup, use the [consumer application setup guide](https
 - Keep the sibling checkout at `../creator-workspace` on `main`; install dependencies independently in both repositories.
 - Configure this repository's Preview/Production resources and credentials before deploying apps. See [Configuration](docs/CONFIGURATION.md).
 - Deploy Identity Hub before consumer apps that depend on its shared session. See [App operations](docs/DEVELOPMENT.md).
-- Treat `packages/apps/demo` as a disposable reference app.
 - Never commit credentials, real environment files or generated artifacts. Keep Development and Production resources separate.
 - Database migrations are explicit plan/apply operations; never assume deployment runs them.
 - Verify deployments against the intended URL and app identity before describing them as successful.

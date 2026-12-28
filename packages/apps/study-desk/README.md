@@ -1,6 +1,6 @@
 # Study Desk
 
-A cloud-first learning workspace for organizing schoolwork, collections and flashcards, with a focus timer and reviewed AI-generated study drafts.
+A cloud-first learning workspace for organizing tasks, study spaces and flashcards, with a focus timer and reviewed AI-generated study drafts.
 
 ## Architecture
 

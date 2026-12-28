@@ -26,10 +26,6 @@ A workspace can own application source without owning the infrastructure where i
 
 For platform package boundaries and cross-workspace discovery rules, use the authoritative [Creator Workspace architecture](https://github.com/quriospace/creator-workspace/blob/main/docs/CREATOR_WORKSPACE_ARCHITECTURE.md) and [workspace model](https://github.com/quriospace/creator-workspace/blob/main/docs/WORKSPACES.md).
 
-## Disposable demo
-
-`packages/apps/demo` is a disposable reference app for checking this consumer workspace's setup. It demonstrates a small Worker, static assets, health endpoint and separate Preview/Production Wrangler configurations. It is not a required dependency or template that must remain in the repository; replace or remove it when no longer useful.
-
 ## Applications with shared identity
 
 Identity Hub is maintained in Creator Workspace but can be deployed using this repository's infrastructure and credentials. Deploy and configure Identity Hub before deploying consumer apps that depend on its shared session.

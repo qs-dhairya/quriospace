@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {workspaceStore, WorkspaceStorageError} from "../worker/workspace-store.mjs";
+import {workspaceStore, WorkspaceStorageError} from "../worker/repositories/workspace-repository.mjs";
 test("workspace RPC uses server credentials and verified user scope",async()=>{
  const calls=[];
  const store=workspaceStore({SUPABASE_URL:"https://example.test/",SUPABASE_SERVICE_ROLE_KEY:"test-key"},async(url,options)=>{
