@@ -11,6 +11,7 @@ test("Next App Router separates section routes and shared client state", async (
   assert.match(layout, /WorkspaceShell/);
   assert.match(provider, /WorkspaceProvider/);
   assert.doesNotMatch(provider, /localStorage|sessionStorage/);
+  assert.match(provider, /from "\.\/appearance"/);
 });
 
 test("workspace resources use refresh-safe addressable detail URLs", async () => {
@@ -78,4 +79,10 @@ test("deletion waits for persistence before leaving a resource detail page", asy
   assert.match(work, /if \(await deleteItem/);
   assert.match(spaces, /if \(await deleteItem/);
   assert.match(cards, /if \(await deleteItem/);
+});
+
+test("only appearance preferences are cached locally", async () => {
+  const appearance = await readFile(new URL("../web/lib/appearance.js", import.meta.url), "utf8");
+  assert.match(appearance, /JSON\.stringify\(\{ theme: value\.theme, font: value\.font \}\)/);
+  assert.doesNotMatch(appearance, /workspace|tasks|flashcards|sessionStorage/);
 });

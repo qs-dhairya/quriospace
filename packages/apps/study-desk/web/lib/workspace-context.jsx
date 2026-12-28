@@ -3,17 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { apiGet, apiPost } from "./api";
 import { empty, normalize, uid } from "./model";
 const Context = createContext(null);
-const preferenceKey = "study-desk-appearance";
-function readAppearance() {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(preferenceKey) || "{}");
-    return { theme: ["blue","mint","lilac","peach"].includes(value.theme) ? value.theme : "blue",
-      font: ["system","serif","mono"].includes(value.font) ? value.font : "system" };
-  } catch { return { theme: "blue", font: "system" }; }
-}
-function rememberAppearance(value) {
-  try { window.localStorage.setItem(preferenceKey, JSON.stringify({ theme: value.theme, font: value.font })); } catch {}
-}
+import { readAppearance, rememberAppearance } from "./appearance";
 
 export function WorkspaceProvider({ children }) {
   const [workspace, setWorkspace] = useState(empty), [ready, setReady] = useState(false);
