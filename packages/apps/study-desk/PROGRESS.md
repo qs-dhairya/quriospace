@@ -81,3 +81,8 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Reduce current breadcrumb title size and retain truncation.
 - [x] Separate AI draft and close controls with spacing.
 - [ ] Verify preview layout and run workspace checks.
+
+## Breadcrumb and AI control refinement
+- [x] Only persisted records display a type above their name; navigation labels are centered.
+- [x] Place Generate draft and Close side by side, with wrapping on narrow screens.
+- [ ] Verify preview and workspace checks.

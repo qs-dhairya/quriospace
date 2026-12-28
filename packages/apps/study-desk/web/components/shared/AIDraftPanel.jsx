@@ -31,7 +31,7 @@ export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
     {!user || user.isAnonymous !== false ? <p className="empty">Sign in with a registered account to use AI drafting.</p> : <>
       <form className="ai-draft-form" onSubmit={generate}><label>Topic or task<textarea required maxLength={2000} value={topic}
         onChange={event => setTopic(event.target.value)} placeholder="What would you like help studying?" /></label>
-        <button className="primary" type="submit" disabled={busy || accepting}>{busy ? "Generating your draft…" : "Generate draft"}</button></form>
+        <div className="actions ai-draft-actions"><button className="primary" type="submit" disabled={busy || accepting}>{busy ? "Generating your draft…" : "Generate draft"}</button><button type="button" onClick={onClose} disabled={busy || accepting}>Close</button></div></form>
       {busy && <div className="processing-state" role="status"><span className="spinner" />Putting together a useful starting point…</div>}
       {error && <p className="inline-error" role="alert">{error}</p>}
       {draft && <div className="draft-review"><div><p className="eyebrow">YOUR DRAFT</p><h3>{draft.title}</h3><p className="page-lede">Take a look and make changes before adding it.</p></div>
@@ -44,6 +44,6 @@ export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
         <button className="primary" onClick={accept} disabled={accepting || busy}>{accepting ? "Saving draft…" : "Add reviewed draft"}</button>
       </div>}
     </>}
-    <div className="actions"><button type="button" onClick={onClose} disabled={busy || accepting}>Close</button></div>
+    {(!user || user.isAnonymous !== false) && <div className="actions"><button type="button" onClick={onClose} disabled={busy || accepting}>Close</button></div>}
   </section>;
 }

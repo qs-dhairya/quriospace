@@ -316,3 +316,7 @@ input::placeholder,textarea::placeholder{color:#a2aab1}
  .crumb-record a,.crumb-trail .crumb-leaf .crumb-title{font-size:12px}
  .crumb-trail .crumb-divider{font-size:16px}
 }
+
+/* Plain navigation labels center alongside typed database records. */
+.crumb-record{justify-content:center}
+.ai-draft-form .ai-draft-actions{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
