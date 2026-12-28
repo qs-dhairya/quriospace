@@ -45,3 +45,12 @@ No local execution was performed. No preview deployment or browser verification 
 - [ ] Verify theme/font changes visually across every route and after reload.
 - [ ] Verify the sidebar and responsive layout in desktop and mobile browsers.
 - [ ] Continue the resource hierarchy pass: richer space and work details, sessions within spaces, and contextual creation flows.
+
+
+## Validation contract correction
+
+- [x] Restore the consumer workspace's default app ID to `demo`; Study Desk remains an explicitly selected app.
+- [x] Restore the documented Demo lifecycle shortcuts without removing Study Desk shortcuts.
+- [x] Extend the single `validate:workspace` sequence to resolve, test and build Study Desk as well as the registered Demo/Identity Hub/Idea Garden checks.
+- [x] Add `npm run studydesk:check` as the single entry point for the complete sequential validation.
+- [ ] Run the complete validation sequence on this revision in GitHub Actions.

@@ -33,7 +33,15 @@
     "identity:deploy": "npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview",
     "build": "npm run build --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
-    "validate:workspace": "node scripts/validate.mjs"
+    "validate:workspace": "node scripts/validate.mjs",
+    "demo:resolve": "npm run apps:resolve -- --app demo",
+    "demo:validate": "npm run cw -- validate packages --package @creator-workspace/app-demo",
+    "demo:build": "npm run app:build -- --app demo --profile preview --env-file .env.preview",
+    "demo:test": "npm run app:test -- --app demo",
+    "demo:test:live": "npm run app:test:live -- --app demo --profile preview --env-file .env.preview",
+    "demo:deploy:dry-run": "npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview",
+    "demo:deploy": "npm run app:deploy -- --app demo --profile preview --env-file .env.preview",
+    "studydesk:check": "npm run validate:workspace"
   },
   "overrides": {
     "@creator-workspace/platform-contracts": "file:../creator-workspace/packages/platform/contracts",
@@ -48,7 +56,7 @@
   },
   "creatorWorkspace": {
     "contractVersion": 1,
-    "appId": "study-desk",
+    "appId": "demo",
     "workspaces": [
       {
         "path": "../creator-workspace",

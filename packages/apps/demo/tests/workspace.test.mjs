@@ -30,6 +30,7 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   for (const name of ["apps:list", "apps:resolve", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run", "identity:deploy", "identity:deploy:dry-run", "validate:workspace"]) {
     assert.equal(typeof workspace.scripts[name], "string", name);
   }
+  assert.equal(workspace.scripts["studydesk:check"], "npm run validate:workspace");
   for (const name of ["demo:resolve", "demo:validate", "demo:build", "demo:test", "demo:test:live", "demo:deploy", "demo:deploy:dry-run"]) {
     assert.equal(typeof workspace.scripts[name], "string", name);
     if (name !== "demo:resolve" && name !== "demo:validate") assert.match(workspace.scripts[name], /\.env\.preview/, name);
@@ -56,10 +57,13 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(workspace.scripts["validate:full"], undefined);
   assert.match(validation, /Consumer workspace tests/);
   assert.match(validation, /Demo package validation/);
+  assert.match(validation, /Study Desk application resolution/);
+  assert.match(validation, /Study Desk application tests/);
+  assert.match(validation, /Study Desk application build/);
   assert.match(validation, /Registered Identity Hub resolution/);
   assert.match(validation, /Registered Idea Garden resolution/);
   assert.match(validation, /\[\$\{index \+ 1\}\/\$\{commands\.length\}\] \[\$\{type\.toUpperCase\(\)\}\]/);
-  assert.equal((validation.match(/\["run", "cw", "--"/g) ?? []).length, 7);
+  assert.equal((validation.match(/\["run", "cw", "--"/g) ?? []).length, 10);
   assert.doesNotMatch(validation, /\["run", "(?:apps:list|apps:resolve|demo:resolve|app:|demo:)/);
   assert.match(appIgnore, /^\.creator-workspace\/$/m);
   assert.match(appIgnore, /^dist\/$/m);
