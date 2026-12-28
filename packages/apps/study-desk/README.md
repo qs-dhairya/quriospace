@@ -27,3 +27,11 @@ The web app uses Next.js static export because the application is served as Work
 ## Deployment and data
 
 Preview and production use separate Worker configurations. Supabase service credentials remain Worker secrets. Database migrations are explicit operations and are not run by the web build or Worker deployment. A successful build does not imply migration or deployment.
+
+## Review and verification
+
+- Automated checks: run `npm run validate:workspace` at the repository root.
+- Preview checks: verify direct links and reloads; create, edit, complete and delete tasks; organize spaces and cards; practice cards; review and accept AI drafts; start, pause and reset focus; reload preferences; check mobile layout and visible errors.
+- Verify two tabs: save in one, then attempt a stale save in the other. The stale save must be rejected; export unsaved changes before reloading and reapply them manually.
+- Preview saving was confirmed after migration 002. Apply migration 003 before deploying this revision. Live concurrency, AI, accessibility and production rollout remain unverified.
+- Migrations 001 and 002 have already been applied in preview. Preserve their checksums; do not squash them without an explicit preview database reset and migration-history plan.

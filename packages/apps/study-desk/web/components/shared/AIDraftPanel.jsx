@@ -4,7 +4,7 @@ import { useAiDraft } from "../../lib/use-ai-draft";
 import { useWorkspace } from "../../lib/workspace-context";
 export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
   const { user, updateWorkspace, setNotice } = useWorkspace();
-  const panel = useRef(null);
+  const panel = useRef(null), acceptedDraft = useRef(null);
   useEffect(() => { panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, []);
   const initialTopic = mode === "breakdown" && task ? task.title + "\n" + (task.note || "") : "";
   const { topic, setTopic, draft, busy, error, generate } = useAiDraft(mode, initialTopic);
@@ -14,10 +14,11 @@ export default function AIDraftPanel({ mode, task, collectionId, onClose }) {
     if (!draft || accepting) return;
     setAccepting(true); setAcceptError("");
     const key = cards ? "flashcards" : "tasks";
-    const items = draft.items.map(item => ({ ...item, id: crypto.randomUUID(),
-      collection_id: collectionId || task?.collection_id || "", ...(cards ? {} : { done: false }) }));
+    if (acceptedDraft.current?.draft !== draft) acceptedDraft.current = { draft, items: draft.items.map(item => ({ ...item, id: crypto.randomUUID(),
+      collection_id: collectionId || task?.collection_id || "", ...(cards ? {} : { done: false }) })) };
+    const items = acceptedDraft.current.items;
     try {
-      await updateWorkspace(current => ({ ...current, [key]: [...items, ...current[key]] }));
+      await updateWorkspace(current => ({ ...current, [key]: [...items, ...current[key].filter(existing => !items.some(item => item.id === existing.id))] }));
       setNotice(cards ? "Flashcards added to your workspace." : "Study steps added to your work.");
       onClose();
     } catch (cause) { setAcceptError(cause.message || "The draft could not be saved. Please retry."); }

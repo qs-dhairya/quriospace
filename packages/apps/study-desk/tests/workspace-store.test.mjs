@@ -45,3 +45,17 @@ test("RPC failure retains only safe diagnostic fields", async () => {
   await assert.rejects(store.load("user-a"), error =>
     error.kind === "rpc" && error.status === 406 && error.code === "PGRST106" && !String(error).includes("secret"));
 });
+
+test("versioned saves pass the expected revision to the database", async () => {
+  const calls = [];
+  const store = workspaceStore({ SUPABASE_URL: "https://example.test", SUPABASE_SERVICE_ROLE_KEY: "test" },
+    async (url, options) => { calls.push({url, body: JSON.parse(options.body)}); return Response.json(4); });
+  assert.equal(await store.save("user-a", { collections: [], tasks: [], flashcards: [] }, 3), 4);
+  assert.equal(calls[0].body.p_revision, 3);
+  assert.equal(calls[0].body.p_user_id, "user-a");
+});
+test("stale revision errors retain the conflict code", async () => {
+  const store = workspaceStore({ SUPABASE_URL: "https://example.test", SUPABASE_SERVICE_ROLE_KEY: "test" },
+    async () => Response.json({ code: "PT409" }, { status: 409 }));
+  await assert.rejects(store.save("user-a", {}, 1), e => e instanceof WorkspaceStorageError && e.code === "PT409");
+});

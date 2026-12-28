@@ -19,6 +19,7 @@ try {
   await rm(nextCache,{recursive:true,force:true});
   await rm(exportDir,{recursive:true,force:true});
 }
+await cp(path.join(root,"site","study-icon.svg"),path.join(out,"study-icon.svg"));
 const identity=fileURLToPath(import.meta.resolve("@creator-workspace/capability-identity"));
 await cp(path.join(path.dirname(identity),"identity.mjs"),path.join(out,"identity.mjs"));
 await writeFile(path.join(out,"config.js"),"export default "+JSON.stringify({identityHubUrl:hub})+";\n");

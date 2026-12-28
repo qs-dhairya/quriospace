@@ -1,4 +1,5 @@
 "use client";
+import ItemFields from "./ItemFields";
 import { useEffect, useState } from "react";
 import { useWorkspace } from "../../lib/workspace-context";
 export default function ItemEditorDialog() {
@@ -21,14 +22,7 @@ export default function ItemEditorDialog() {
     <div className="dialog-heading"><div><p className="eyebrow">{id ? "MAKE AN UPDATE" : "ADD SOMETHING NEW"}</p>
       <h2 id="editor-title">{id ? "Edit" : "Create"} {label}</h2></div>
       <button type="button" aria-label="Close editor" onClick={closeEditor} disabled={saving}>×</button></div>
-    {card ? <><label>Question<input required maxLength={200} value={form.front || ""} onChange={event => field("front", event.target.value)} /></label>
-      <label>Answer<textarea required maxLength={1000} value={form.back || ""} onChange={event => field("back", event.target.value)} /></label></>
-      : <label>{collection ? "Name" : "Title"}<input required maxLength={120} value={form.title || ""} onChange={event => field("title", event.target.value)} /></label>}
-    {!collection && <label>Study space<select value={form.collection_id || ""} onChange={event => field("collection_id", event.target.value)}>
-      <option value="">Unfiled</option>{workspace.collections.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
-    {kind === "tasks" && <><label>Subject<input maxLength={120} value={form.subject || ""} onChange={event => field("subject", event.target.value)} /></label>
-      <label>Due date<input type="date" value={form.due || ""} onChange={event => field("due", event.target.value)} /></label>
-      <label>Notes<textarea maxLength={4000} value={form.note || ""} onChange={event => field("note", event.target.value)} /></label></>}
+    <ItemFields kind={kind} form={form} field={field} collections={workspace.collections} />
     {error && <p className="inline-error" role="alert">{error}</p>}
     {saving && <div className="processing-state" role="status"><span className="spinner" />Saving your {label}…</div>}
     <div className="actions dialog-actions"><button className="primary" type="submit" disabled={saving}>{saving ? "Saving…" : id ? "Save changes" : "Create " + label}</button>

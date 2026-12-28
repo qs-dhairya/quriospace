@@ -21,3 +21,11 @@ test("focus session RPC is user-scoped and restricted to the server",async()=>{
  assert.match(sql,/where user_id=p_user_id and status in \('in_progress','paused'\)/);
  assert.match(sql,/li\.item_type in \('schoolwork','flashcard'\)/);
 });
+
+test("versioned workspace writes lock and reject stale revisions", async () => {
+  const sql = await readFile(new URL("../database/migrations/003_workspace_revision.sql", import.meta.url), "utf8");
+  assert.match(sql, /pg_advisory_xact_lock/);
+  assert.match(sql, /current_revision <> p_revision/);
+  assert.match(sql, /PT409/);
+  assert.match(sql, /grant execute on function study_desk\.save_workspace_versioned/);
+});

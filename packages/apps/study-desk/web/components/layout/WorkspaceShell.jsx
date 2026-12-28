@@ -16,7 +16,7 @@ function Sidebar({ pathname, open, close }) {
     return () => window.removeEventListener("popstate", syncSpace);
   }, [pathname]);
   const inSpaces = pathname === "/collections";
-  const inWork = pathname === "/tasks" || pathname === "/schoolwork";
+  const inWork = pathname === "/tasks";
   const inRoom = pathname === "/study-room";
   const inCards = pathname === "/flashcards";
   return <aside className={open ? "sidebar show" : "sidebar"}>
@@ -56,7 +56,7 @@ function Sidebar({ pathname, open, close }) {
 export default function WorkspaceShell({ children }) {
   const pathname = usePathname(), normalizedPath = pathname.replace(/\/$/, "") || "/";
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { status, notice, noticeKind, setNotice, retrySave, ready, user, signIn, workspace } = useWorkspace();
+  const { status, notice, noticeKind, setNotice, retrySave, exportUnsaved, ready, user, signIn, workspace } = useWorkspace();
   const close = () => setMobileOpen(false);
   const id = useRouteId();
   return <div className="shell" data-theme={workspace.theme} data-font={workspace.font}>
@@ -70,6 +70,7 @@ export default function WorkspaceShell({ children }) {
       <div className="content">{notice && <div className={"notice " + (noticeKind === "error" ? "notice-error" : "")}
         role={noticeKind === "error" ? "alert" : "status"}>{notice}
         <button aria-label="Dismiss notification" onClick={() => setNotice("")}>×</button></div>}
+        {status === "Conflict" && <button className="retry-save" onClick={exportUnsaved}>Export unsaved changes</button>}
         {status === "Save failed" && <button className="retry-save" onClick={retrySave}>Retry save</button>}
         {!ready ? <section className="panel">
           <h2>{status === "Connecting" ? "Connecting to your workspace" : user ? "Workspace unavailable" : "Sign in to your workspace"}</h2>

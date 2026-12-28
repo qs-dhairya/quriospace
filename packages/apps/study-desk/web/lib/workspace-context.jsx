@@ -10,6 +10,7 @@ export function WorkspaceProvider({ children }) {
   const [user, setUser] = useState(null), [identityHubUrl, setIdentityHubUrl] = useState("");
   const [status, setStatus] = useState("Connecting"), [notice, setNoticeText] = useState(""), [noticeKind, setNoticeKind] = useState("status");
   const [editor, setEditor] = useState(null);
+  const serverRevision = useRef(0), conflict = useRef(false);
   const latest = useRef(empty()), queue = useRef(Promise.resolve()), revision = useRef(0), editorId = useRef("");
 
   const setNotice = useCallback((message, kind = "status") => {
@@ -32,6 +33,8 @@ export function WorkspaceProvider({ children }) {
         const result = await apiGet("/api/workspace");
         if (!active) return;
         const initial = normalize(result.workspace);
+        if (!Number.isSafeInteger(result.revision)) throw new Error("Workspace revision unavailable.");
+        serverRevision.current = result.revision;
         rememberAppearance(initial); latest.current = initial; setWorkspace(initial); setReady(true); setStatus("Saved");
       } catch (error) {
         if (active) { setStatus("Unavailable"); setNotice(error.message || "Workspace unavailable. Try again.", "error"); }
@@ -45,12 +48,17 @@ export function WorkspaceProvider({ children }) {
     const next = typeof updater === "function" ? updater(latest.current) : updater;
     latest.current = next; rememberAppearance(next); setWorkspace(next);
     const currentRevision = ++revision.current; setStatus("Saving changes…");
-    const pending = queue.current.catch(() => undefined).then(() => apiPost("/api/workspace", { workspace: next }))
-      .then(() => {
+    const pending = queue.current.catch(() => undefined).then(() => {
+        if (conflict.current) { const error = new Error("Workspace changed in another session. Export your unsaved changes before reloading."); error.status = 409; throw error; }
+        return apiPost("/api/workspace", { workspace: next, revision: serverRevision.current });
+      })
+      .then(result => {
+        serverRevision.current = result.revision;
         if (currentRevision === revision.current) { setStatus("Saved"); setNotice("", "status"); }
       }).catch(error => {
+        if (error.status === 409) conflict.current = true;
         if (currentRevision === revision.current) {
-          setStatus("Save failed");
+          setStatus(conflict.current ? "Conflict" : "Save failed");
           setNotice(error.message || "Your latest changes could not be saved. Retry before leaving this page.", "error");
         }
         throw error;
@@ -59,6 +67,12 @@ export function WorkspaceProvider({ children }) {
     return pending;
   }, [ready, setNotice]);
 
+  const exportUnsaved = useCallback(() => {
+    const blob = new Blob([JSON.stringify(latest.current, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), link = document.createElement("a");
+    link.href = url; link.download = "study-desk-unsaved.json"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, []);
   const retrySave = useCallback(() => updateWorkspace(current => ({ ...current })).catch(() => undefined), [updateWorkspace]);
   const openEditor = useCallback((kind, item = null, defaults = {}) => { if (!item && (kind === "tasks" || kind === "flashcards")) {
     const route = kind === "tasks" ? "/tasks/" : "/flashcards/";
@@ -102,7 +116,7 @@ export function WorkspaceProvider({ children }) {
   }, [identityHubUrl, user, setNotice]);
 
   const value = useMemo(() => ({ workspace, ready, user, status, notice, noticeKind, editor, setNotice,
-    updateWorkspace, retrySave, openEditor, closeEditor, saveEditor, deleteItem, toggleTask, signIn }),
+    updateWorkspace, retrySave, exportUnsaved, openEditor, closeEditor, saveEditor, deleteItem, toggleTask, signIn }),
     [workspace, ready, user, status, notice, noticeKind, editor, setNotice, updateWorkspace, retrySave,
       openEditor, closeEditor, saveEditor, deleteItem, toggleTask, signIn]);
   return <Context.Provider value={value}>{children}</Context.Provider>;

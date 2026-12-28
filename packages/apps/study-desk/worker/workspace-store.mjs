@@ -33,8 +33,8 @@ export function workspaceStore(env, transport = fetch) {
     catch { throw new WorkspaceStorageError("response", response.status); }
   }
   return {
-    load: userId => rpc("load_workspace", { p_user_id: userId }),
-    save: (userId, workspace) => rpc("save_workspace", { p_user_id: userId, p_workspace: workspace }),
+    load: userId => rpc("load_workspace_versioned", { p_user_id: userId }),
+    save: (userId, workspace, revision) => rpc("save_workspace_versioned", { p_user_id: userId, p_workspace: workspace, p_revision: revision }),
     focus: (userId, action) => rpc("focus_session", { p_user_id: userId, p_action: action })
   };
 }

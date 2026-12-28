@@ -11,7 +11,7 @@ Study Desk is a calm, cloud-first learning workspace. The product language follo
 
 ## Addressable resources
 
-The app is deployed as a Next.js static export served by Cloudflare Worker Assets. User-owned resource IDs are not known at build time, so dynamic path segments cannot be statically enumerated. Resource detail pages therefore use stable query-addressed URLs on their section routes, for example /schoolwork/?id=<item-id>, /collections/?id=<space-id>, and /flashcards/?id=<card-id>. These URLs work on direct navigation, refresh and browser history without requiring a request-time Next.js server route.
+The app is deployed as a Next.js static export served by Cloudflare Worker Assets. User-owned resource IDs are not known at build time, so dynamic path segments cannot be statically enumerated. Resource detail pages therefore use stable query-addressed URLs on their section routes, for example /tasks/?id=<item-id>, /collections/?id=<space-id>, and /flashcards/?id=<card-id>. These URLs work on direct navigation, refresh and browser history without requiring a request-time Next.js server route.
 
 Lists remain useful indexes. Every resource opens a dedicated detail view with breadcrumbs, actions and a stable address. Cross-links use the same detail URLs.
 

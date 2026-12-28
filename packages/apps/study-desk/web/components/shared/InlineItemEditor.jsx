@@ -1,4 +1,5 @@
 "use client";
+import ItemFields from "./ItemFields";
 import { useState } from "react";
 import { uid } from "../../lib/model";
 import { useWorkspace } from "../../lib/workspace-context";
@@ -13,8 +14,6 @@ export default function InlineItemEditor({kind,item}) {
  if(creating){window.location.assign((card?"/flashcards/":"/tasks/")+"?id="+encodeURIComponent(saved.id));return;}setMessage("Changes saved.");
  }catch(error){setMessage(error.message||"Could not save changes. Please retry.");}finally{setSaving(false);}}
  return <form className="panel inline-item-editor" onSubmit={save}><h2>{creating?"Create":"Edit"} {card?"flashcard":"task"}</h2><fieldset disabled={saving}>
- {card?<><label>Question<input required maxLength={200} value={form.front||""} onChange={e=>field("front",e.target.value)}/></label><label>Answer<textarea required maxLength={1000} value={form.back||""} onChange={e=>field("back",e.target.value)}/></label></>:
- <><label>Title<input required maxLength={120} value={form.title||""} onChange={e=>field("title",e.target.value)}/></label><label>Subject<input maxLength={120} value={form.subject||""} onChange={e=>field("subject",e.target.value)}/></label><label>Due date<input type="date" value={form.due||""} onChange={e=>field("due",e.target.value)}/></label><label>Notes<textarea maxLength={4000} value={form.note||""} onChange={e=>field("note",e.target.value)}/></label></>}
- <label>Study space<select value={form.collection_id||""} onChange={e=>field("collection_id",e.target.value)}><option value="">Unfiled</option>{workspace.collections.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
+ <ItemFields kind={kind} form={form} field={field} collections={workspace.collections}/>
  <button className="primary" type="submit">{saving?"Saving…":creating?"Create":"Save changes"}</button></fieldset>{message&&<p role="status">{message}</p>}</form>;
 }
