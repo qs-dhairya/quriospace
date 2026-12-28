@@ -14,7 +14,7 @@ export default function CollectionsPage() {
   const cards = useMemo(() => workspace.flashcards.filter(item => item.collection_id === selectedId), [workspace.flashcards, selectedId]);
   if (selectedId && !selected) return <section className="detail-page"><h1>Study space not found</h1><p>This space may have been removed.</p><a className="button-link" href="/collections/">Back to study spaces</a></section>;
   return <>{!selected ? <>
-    <div className="heading page-intro-row"><div><p className="eyebrow">A PLACE FOR EACH SUBJECT</p><h1>Study spaces</h1><p className="page-lede">Keep related schoolwork and flashcards together, one subject or project at a time.</p></div>
+    <div className="heading page-intro-row"><div><p className="eyebrow">A PLACE FOR EACH SUBJECT</p><h1>Study spaces</h1><p className="page-lede">Keep related task and flashcards together, one subject or project at a time.</p></div>
       <button className="primary" onClick={() => openEditor("collections")}>＋ New study space</button></div>
     <div className="tiles">{workspace.collections.map(item => <article className="tile resource-tile" key={item.id}>
       <div className="resource-tile-icon">▦</div><h2><a href={"/collections/?id=" + encodeURIComponent(item.id)}>{item.title}</a></h2>
@@ -28,7 +28,7 @@ export default function CollectionsPage() {
     <div className="detail-heading"><div><p className="eyebrow">STUDY SPACE</p><h1>{selected.title}</h1><p className="page-lede">A calm place to keep this subject’s work and revision together.</p></div>
       <div className="actions"><button onClick={() => openEditor("collections", selected)}>Rename</button><button className="danger-action" onClick={async () => { if (await deleteItem("collections", selectedId)) window.location.assign("/collections/"); }}>Delete</button></div></div>
     <section className="detail-section"><div className="section-heading"><div><p className="eyebrow">ASSIGNMENTS & TASKS</p><h2>My work</h2></div>
-      <button className="primary" onClick={() => openEditor("tasks", null, { collection_id: selectedId })}>＋ Add schoolwork</button></div>
+      <button className="primary" onClick={() => openEditor("tasks", null, { collection_id: selectedId })}>＋ Add task</button></div>
       <TaskList tasks={tasks} /></section>
     <section className="detail-section"><div className="section-heading"><div><p className="eyebrow">ACTIVE RECALL</p><h2>Flashcards</h2></div>
       <div className="actions"><button onClick={() => openEditor("flashcards", null, { collection_id: selectedId })}>＋ Add card</button><button onClick={() => setAiMode("cards")}>Generate cards</button></div></div>

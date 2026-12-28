@@ -61,7 +61,7 @@ export function WorkspaceProvider({ children }) {
 
   const retrySave = useCallback(() => updateWorkspace(current => ({ ...current })).catch(() => undefined), [updateWorkspace]);
   const openEditor = useCallback((kind, item = null, defaults = {}) => { if (!item && (kind === "tasks" || kind === "flashcards")) {
-    const route = kind === "tasks" ? "/schoolwork/" : "/flashcards/";
+    const route = kind === "tasks" ? "/tasks/" : "/flashcards/";
     window.location.assign(route + "?id=new" + (defaults.collection_id ? "&space=" + encodeURIComponent(defaults.collection_id) : "")); return;
   }
   editorId.current = item?.id || uid(); setEditor({
@@ -76,7 +76,7 @@ export function WorkspaceProvider({ children }) {
       ? current[kind].map(existing => existing.id === item.id ? item : existing) : [item, ...current[kind]] });
     await updateWorkspace(next);
     setEditor(null);
-    const route = kind === "collections" ? "/collections/" : kind === "flashcards" ? "/flashcards/" : "/schoolwork/";
+    const route = kind === "collections" ? "/collections/" : kind === "flashcards" ? "/flashcards/" : "/tasks/";
     window.location.assign(route + "?id=" + encodeURIComponent(item.id));
   }, [editor, updateWorkspace]);
   const deleteItem = useCallback(async (kind, id) => {

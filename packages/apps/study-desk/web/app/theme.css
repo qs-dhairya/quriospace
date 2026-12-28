@@ -282,3 +282,17 @@ input::placeholder,textarea::placeholder{color:#a2aab1}
 .flashcard-runner{margin:20px 0}
 .runner-controls{margin-top:16px}
 @media(max-width:760px){.workspace-topbar .crumb{gap:8px}.workspace-topbar .crumb-current .crumb-title{font-size:16px}.workspace-topbar .crumb-ancestors{display:none}}
+
+/* Ordered, linked resource hierarchy. Keep ancestors visible before the leaf. */
+.workspace-topbar .crumb{flex:1;min-width:0;display:block}
+.crumb-trail{display:flex;align-items:center;gap:8px;list-style:none;padding:0;margin:0;min-width:0}
+.crumb-trail li{display:flex;align-items:center;gap:8px;min-width:0}
+.crumb-trail li:not(.crumb-leaf){flex:0 1 auto}
+.crumb-trail a,.crumb-trail .crumb-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.crumb-trail a{color:var(--desk-muted)}
+.crumb-trail .crumb-leaf{flex:1;min-width:0}
+.crumb-trail .crumb-title{color:var(--desk-ink);font-size:clamp(14px,1.6vw,20px);font-weight:700}
+.crumb-trail .crumb-divider{flex:none}
+.detail-heading>div:first-child{min-width:0;flex:1}
+.detail-heading>.actions{flex:none;justify-content:flex-end}
+@media(max-width:760px){.crumb-trail,.crumb-trail li{gap:4px}.crumb-trail a{font-size:12px}.crumb-trail .crumb-title{font-size:14px}.detail-heading>.actions{align-self:flex-end}}

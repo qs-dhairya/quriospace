@@ -14,7 +14,7 @@ export default function ItemEditorDialog() {
     try { await saveEditor(form); }
     catch (cause) { setError(cause.message || "Your changes could not be saved. Please try again."); setSaving(false); }
   }
-  const label = collection ? "study space" : card ? "flashcard" : "schoolwork";
+  const label = collection ? "study space" : card ? "flashcard" : "task";
   return <div className="overlay" role="presentation" onMouseDown={event => {
     if (event.target === event.currentTarget && !saving) closeEditor();
   }}><form className="panel editor-panel" role="dialog" aria-modal="true" aria-labelledby="editor-title" onSubmit={submit}>

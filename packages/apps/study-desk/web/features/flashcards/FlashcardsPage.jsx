@@ -23,10 +23,10 @@ export default function FlashcardsPage() {
     {generate && <AIDraftPanel mode="cards" onClose={() => setGenerate(false)} />}
   </> : <section className="detail-page flashcard-detail">
     
-    <div className="detail-heading"><div><p className="eyebrow">FLASHCARD</p><h1 className="resource-title">{creating ? "New flashcard" : card.front}</h1><p className="page-lede">{collection?.title || "Unfiled"}</p></div></div>
+    <div className="detail-heading"><div><p className="eyebrow">FLASHCARD</p><h1 className="resource-title">{creating ? "New flashcard" : card.front}</h1><p className="page-lede">{collection?.title || "Unfiled"}</p></div>{!creating && <div className="actions"><button className="danger-action" onClick={async () => { if (await deleteItem("flashcards", card.id)) window.location.assign("/flashcards/"); }}>Delete</button></div>}</div>
     <InlineItemEditor key={card.id || "new"} kind="flashcards" item={card} />
     <div className="actions detail-actions">
-      {!creating && <button onClick={async () => { if (await deleteItem("flashcards", card.id)) window.location.assign("/flashcards/"); }}>Delete card</button>}
+
       <a className="button-link subtle-link" href="/flashcards/">All flashcards</a></div>
   </section>}</>;
 }

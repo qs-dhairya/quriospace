@@ -7,11 +7,11 @@ export default function OverviewPage() {
   const spaces = workspace.collections;
   return <>
     <div className="heading page-intro-row"><div><p className="eyebrow">STUDY DESK</p><h1>Make room to learn.</h1>
-      <p className="page-lede">A thoughtful place for your subjects, schoolwork and steady progress.</p></div>
+      <p className="page-lede">A thoughtful place for your subjects, task and steady progress.</p></div>
       {ready && <button className="primary" onClick={() => openEditor("collections")}>＋ Create a study space</button>}</div>
     <section className="hero"><p className="eyebrow">YOUR NEXT STEP</p><h2>{pending[0]?.title || (spaces.length ? "Choose a small next step." : "Start with a study space.")}</h2>
       <p>{pending[0]?.note || (spaces.length ? "Open a space to add work, make flashcards or begin a focused session." : "Create a space for a subject, course or project. You can keep its work and revision together.")}</p>
-      {pending[0] ? <a className="button-link" href={"/schoolwork/?id=" + encodeURIComponent(pending[0].id)}>Continue with this task →</a>
+      {pending[0] ? <a className="button-link" href={"/tasks/?id=" + encodeURIComponent(pending[0].id)}>Continue with this task →</a>
         : spaces[0] ? <a className="button-link" href={"/collections/?id=" + encodeURIComponent(spaces[0].id)}>Open your first space →</a>
         : <button className="primary" onClick={() => openEditor("collections")}>Create your first space</button>}
     </section>
@@ -24,9 +24,9 @@ export default function OverviewPage() {
       <h2><a href={"/collections/?id=" + encodeURIComponent(space.id)}>{space.title}</a></h2>
       <small>{workspace.tasks.filter(task => task.collection_id === space.id).length} pieces of work · {workspace.flashcards.filter(card => card.collection_id === space.id).length} flashcards</small>
       <div className="actions"><a className="button-link subtle-link" href={"/collections/?id=" + encodeURIComponent(space.id)}>Open space →</a></div>
-    </article>)}</div> : <div className="empty-state"><strong>Your first space starts here.</strong><p>Create a space for a subject or project, then add schoolwork, flashcards and study sessions inside it.</p></div>}
+    </article>)}</div> : <div className="empty-state"><strong>Your first space starts here.</strong><p>Create a space for a subject or project, then add task, flashcards and study sessions inside it.</p></div>}
     <div className="section-heading overview-work-heading"><div><p className="eyebrow">WHAT'S COMING UP</p><h2>Upcoming work</h2></div>
-      {pending.length > 0 && <a className="button-link subtle-link" href="/schoolwork/">All work</a>}</div>
+      {pending.length > 0 && <a className="button-link subtle-link" href="/tasks/">All work</a>}</div>
     <TaskList tasks={pending.slice(0,5)} />
   </>;
 }

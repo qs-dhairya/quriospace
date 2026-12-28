@@ -18,7 +18,7 @@ test("workspace resources use refresh-safe addressable detail URLs", async () =>
   const root = new URL("../web/", import.meta.url);
   const [route, work, spaces, cards, taskList, cardList] = await Promise.all([
     readFile(new URL("lib/use-route-id.js", root), "utf8"),
-    readFile(new URL("features/schoolwork/SchoolworkPage.jsx", root), "utf8"),
+    readFile(new URL("features/tasks/TasksPage.jsx", root), "utf8"),
     readFile(new URL("features/collections/CollectionsPage.jsx", root), "utf8"),
     readFile(new URL("features/flashcards/FlashcardsPage.jsx", root), "utf8"),
     readFile(new URL("components/shared/TaskList.jsx", root), "utf8"),
@@ -28,7 +28,7 @@ test("workspace resources use refresh-safe addressable detail URLs", async () =>
   assert.match(work, /useRouteId/);
   assert.match(spaces, /useRouteId/);
   assert.match(cards, /useRouteId/);
-  assert.match(taskList, /\/schoolwork\/\?id=/);
+  assert.match(taskList, /\/tasks\/\?id=/);
   assert.match(cardList, /\/flashcards\/\?id=/);
 });
 
@@ -72,7 +72,7 @@ test("workspace saves are awaitable and editor save does not close before persis
 
 test("deletion waits for persistence before leaving a resource detail page", async () => {
   const provider = await readFile(new URL("../web/lib/workspace-context.jsx", import.meta.url), "utf8");
-  const work = await readFile(new URL("../web/features/schoolwork/SchoolworkPage.jsx", import.meta.url), "utf8");
+  const work = await readFile(new URL("../web/features/tasks/TasksPage.jsx", import.meta.url), "utf8");
   const spaces = await readFile(new URL("../web/features/collections/CollectionsPage.jsx", import.meta.url), "utf8");
   const cards = await readFile(new URL("../web/features/flashcards/FlashcardsPage.jsx", import.meta.url), "utf8");
   assert.match(provider, /await updateWorkspace\(current =>/);
@@ -85,4 +85,13 @@ test("only appearance preferences are cached locally", async () => {
   const appearance = await readFile(new URL("../web/lib/appearance.js", import.meta.url), "utf8");
   assert.match(appearance, /JSON\.stringify\(\{ theme: value\.theme, font: value\.font \}\)/);
   assert.doesNotMatch(appearance, /workspace|tasks|flashcards|sessionStorage/);
+});
+
+test("breadcrumbs follow the space hierarchy and preserve unfiled routes", async () => {
+  const { breadcrumbTrail } = await import("../web/lib/breadcrumbs.js");
+  const workspace = { collections: [{ id: "s", title: "Space A" }], tasks: [{ id: "t", title: "Task A", collection_id: "s" }], flashcards: [{ id: "c", front: "Question", collection_id: "s" }] };
+  assert.deepEqual(breadcrumbTrail("/tasks", "t", workspace).map(x => x.label), ["Home", "Study spaces", "Space A", "Task A"]);
+  assert.deepEqual(breadcrumbTrail("/flashcards", "c", workspace).map(x => x.label), ["Home", "Study spaces", "Space A", "Question"]);
+  assert.equal(breadcrumbTrail("/tasks", "t", workspace)[2].href, "/collections/?id=s");
+  assert.deepEqual(breadcrumbTrail("/tasks", "new", workspace).map(x => x.label), ["Home", "My work", "New task"]);
 });

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useRouteId } from "../../lib/use-route-id";
 import { useWorkspace } from "../../lib/workspace-context";
+import Breadcrumbs from "./Breadcrumbs";
 import ItemEditorDialog from "../shared/ItemEditorDialog";
 
 function Sidebar({ pathname, open, close }) {
@@ -15,7 +16,7 @@ function Sidebar({ pathname, open, close }) {
     return () => window.removeEventListener("popstate", syncSpace);
   }, [pathname]);
   const inSpaces = pathname === "/collections";
-  const inWork = pathname === "/schoolwork";
+  const inWork = pathname === "/tasks" || pathname === "/schoolwork";
   const inRoom = pathname === "/study-room";
   const inCards = pathname === "/flashcards";
   return <aside className={open ? "sidebar show" : "sidebar"}>
@@ -39,7 +40,7 @@ function Sidebar({ pathname, open, close }) {
     <div className="sidebar-tools">
       <p className="eyebrow">STUDY TOOLS</p>
       <nav aria-label="Study tools">
-        <a href="/schoolwork/" className={inWork ? "active" : ""} onClick={close}>My work</a>
+        <a href="/tasks/" className={inWork ? "active" : ""} onClick={close}>My work</a>
         <a href="/flashcards/" className={inCards ? "active" : ""} onClick={close}>Flashcards</a>
         <a href="/study-room/" className={inRoom ? "active" : ""} onClick={close}>Study room</a>
       </nav>
@@ -58,26 +59,12 @@ export default function WorkspaceShell({ children }) {
   const { status, notice, noticeKind, setNotice, retrySave, ready, user, signIn, workspace } = useWorkspace();
   const close = () => setMobileOpen(false);
   const id = useRouteId();
-  const section = ({ "/collections": ["Study spaces", "collections"], "/schoolwork": ["My work", "tasks"], "/flashcards": ["Flashcards", "flashcards"], "/study-room": ["Study room"], "/settings": ["Settings"] })[normalizedPath];
-  const item = section?.[1] && id && id !== "new" ? workspace[section[1]].find(entry => entry.id === id) : null;
-  const space = item?.collection_id ? workspace.collections.find(entry => entry.id === item.collection_id) : null;
   return <div className="shell" data-theme={workspace.theme} data-font={workspace.font}>
     <Sidebar pathname={normalizedPath} open={mobileOpen} close={close} />
     <main><header className="workspace-topbar">
       <button className="menu" aria-label="Toggle navigation" aria-expanded={mobileOpen}
         onClick={() => setMobileOpen(value => !value)}>☰</button>
-      <nav className="crumb" aria-label="Breadcrumb">
-        <a className="crumb-home" href="/">Home</a>
-        {section && <><span className="crumb-divider" aria-hidden="true">/</span>
-          <div className="crumb-current">
-            {item && <span className="crumb-kind">{normalizedPath === "/collections" ? "STUDY SPACE" : normalizedPath === "/schoolwork" ? "SCHOOLWORK" : "FLASHCARD"}</span>}
-            {item ? <span className="crumb-title" aria-current="page" title={item.title || item.front}>{item.title || item.front}</span> : <span className="crumb-title" aria-current="page">{id === "new" ? "New " + (normalizedPath === "/flashcards" ? "flashcard" : "schoolwork") : section[0]}</span>}
-          </div>
-          {item && <span className="crumb-ancestors"><a href={normalizedPath + "/"}>{section[0]}</a>
-            {space && normalizedPath !== "/collections" && <> / <a href={"/collections/?id=" + encodeURIComponent(space.id)}>{space.title}</a></>}
-          </span>}
-        </>}
-      </nav>
+      <Breadcrumbs path={normalizedPath} id={id} workspace={workspace} />
       <small className={"save-status " + (status === "Save failed" ? "save-status-error" : "")} role="status" aria-live="polite">{status}</small>
     </header>
       <div className="content">{notice && <div className={"notice " + (noticeKind === "error" ? "notice-error" : "")}
@@ -86,7 +73,7 @@ export default function WorkspaceShell({ children }) {
         {status === "Save failed" && <button className="retry-save" onClick={retrySave}>Retry save</button>}
         {!ready ? <section className="panel">
           <h2>{status === "Connecting" ? "Connecting to your workspace" : user ? "Workspace unavailable" : "Sign in to your workspace"}</h2>
-          <p>{status === "Connecting" ? "Getting your study space ready…" : user ? "Your workspace could not be loaded. Your saved work has not been changed." : "Sign in to access your study spaces and schoolwork."}</p>
+          <p>{status === "Connecting" ? "Getting your study space ready…" : user ? "Your workspace could not be loaded. Your saved work has not been changed." : "Sign in to access your study spaces and tasks."}</p>
           {status !== "Connecting" && <button className="primary" onClick={user ? () => window.location.reload() : signIn}>{user ? "Try again" : "Sign in"}</button>}
         </section> : children}
       </div>

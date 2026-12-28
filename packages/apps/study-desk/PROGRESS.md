@@ -69,3 +69,9 @@ No local execution was performed. No preview deployment or browser verification 
 - [x] Scroll AI draft panels into view on opening.
 - [x] Add flashcard practice runner with reveal, navigation, scoring and reset (session-local).
 - [ ] Run workspace checks and verify preview UX, navigation and saves.
+
+## Hierarchy and terminology
+- [x] Task and flashcard breadcrumbs follow Home / Study spaces / space / item, with linked ancestors.
+- [x] Move item delete actions into the detail header.
+- [x] Use task terminology in the UI and /tasks/ route; retain /schoolwork/ as a bookmark compatibility alias.
+- [ ] Run checks and verify preview navigation and layout.
