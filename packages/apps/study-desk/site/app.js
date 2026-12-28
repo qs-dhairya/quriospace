@@ -17,6 +17,11 @@ const identityClient = publicConfig.identityHubUrl
   const isoToday = localDate(today);
   let state = loadState();
   let identityUser = null;
+  let identityStatus = 'loading';
+  let identityRequest = 0;
+  let activeCollection = null;
+  let editingCollection = null;
+  let returnCollection = null;
   let currentFilter = 'all';
   let sortMode = 'due';
   let timerSeconds = 20 * 60;
@@ -44,6 +49,7 @@ const identityClient = publicConfig.identityHubUrl
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       return {
+        collections: Array.isArray(saved.collections) ? saved.collections : [],
         tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
         flashcards: Array.isArray(saved.flashcards) ? saved.flashcards : [],
         topic: typeof saved.topic === 'string' ? saved.topic : '',
@@ -52,7 +58,7 @@ const identityClient = publicConfig.identityHubUrl
         welcomeMessage: typeof saved.welcomeMessage === 'string' ? saved.welcomeMessage : '',
         theme: AVAILABLE_THEMES.includes(saved.theme) ? saved.theme : 'blue'
       };
-    } catch { return { tasks: [], flashcards: [], topic: '', studySubject: 'Science', profileName: '', welcomeMessage: '', theme: 'blue' }; }
+    } catch { return { collections: [], tasks: [], flashcards: [], topic: '', studySubject: 'Science', profileName: '', welcomeMessage: '', theme: 'blue' }; }
   }
   function saveState() {
     try {
@@ -81,8 +87,8 @@ const identityClient = publicConfig.identityHubUrl
   function updateIdentityMenu() {
     const button = $('#identity-open');
     const sidebarButton = $('#sidebar-account');
-    $('#sidebar-identity-state').textContent = !identityClient ? 'Account unavailable' : identityUser ? (identityUser.isAnonymous ? 'Guest account' : 'Signed in') : 'Not signed in';
-    $('#sidebar-identity-detail').textContent = identityUser?.email || 'Shared workspace';
+    $('#sidebar-identity-state').textContent = !identityClient ? 'Account unavailable' : identityUser ? (identityUser.isAnonymous ? 'Guest account' : 'Signed in') : identityStatus === 'loading' ? 'Connecting account…' : identityStatus === 'error' ? 'Account unavailable' : 'Not signed in';
+    $('#sidebar-identity-detail').textContent = identityUser?.email || (identityStatus === 'error' ? 'Try signing in again' : 'Shared workspace');
     sidebarButton.disabled = !identityClient;
     sidebarButton.textContent = identityUser ? 'Manage account →' : 'Sign in / continue as guest →';
     if (!button) return;
@@ -96,13 +102,24 @@ const identityClient = publicConfig.identityHubUrl
   }
   async function refreshIdentity() {
     if (!identityClient) { updateIdentityMenu(); return; }
+    const request = ++identityRequest;
+    let timeout;
     try {
-      const session = await identityClient.getSession();
+      const session = await Promise.race([
+        identityClient.getSession(),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Account timeout')), 8000); })
+      ]);
+      if (request !== identityRequest) return;
       identityUser = session.user || null;
+      identityStatus = 'ready';
     } catch {
-      // Keep account navigation available if the session endpoint is temporarily unavailable.
+      if (request !== identityRequest) return;
+      identityUser = null;
+      identityStatus = 'error';
+    } finally {
+      clearTimeout(timeout);
+      if (request === identityRequest) updateIdentityMenu();
     }
-    updateIdentityMenu();
   }
   function applyProfileSettings() {
     document.body.dataset.theme = AVAILABLE_THEMES.includes(state.theme) ? state.theme : 'blue';
@@ -116,6 +133,7 @@ const identityClient = publicConfig.identityHubUrl
     state = latest;
     drawTasks();
     drawFlashcards();
+    drawCollections();
     updateProfileButton();
     applyProfileSettings();
     const topicInput = $('#topic-input');
@@ -281,6 +299,14 @@ const identityClient = publicConfig.identityHubUrl
     remove.setAttribute('aria-label', `Delete ${task.title}`);
     remove.addEventListener('click', () => deleteTask(task.id));
     row.append(icon, main, subject, due, check, remove);
+    const collectionLabel = document.createElement('label'); collectionLabel.className = 'item-collection';
+    collectionLabel.append('Collection ');
+    const collectionSelect = document.createElement('select');
+    fillCollectionSelect(collectionSelect, task.collectionId);
+    collectionSelect.addEventListener('change', () => {
+      task.collectionId = collectionSelect.value || null; saveState(); drawTasks();
+    });
+    collectionLabel.append(collectionSelect); row.append(collectionLabel);
     const details = document.createElement('details'); details.className = 'task-steps';
     const summary = document.createElement('summary'); summary.textContent = 'Break it into small steps';
     const list = document.createElement('div'); list.className = 'task-step-list';
@@ -339,6 +365,7 @@ const identityClient = publicConfig.identityHubUrl
       fullWork.append(makeEmpty(emptyTitle, emptyDetail, false));
     }
     drawWeek();
+    drawCollections();
   }
   function drawFlashcards() {
     const deck = $('#flashcard-deck');
@@ -373,7 +400,11 @@ const identityClient = publicConfig.identityHubUrl
         state.flashcards = state.flashcards.filter(savedCard => savedCard.id !== card.id);
         saveState(); drawFlashcards(); showToast('Flashcard removed.');
       });
-      item.append(face, remove); deck.append(item);
+      const collectionLabel = document.createElement('label'); collectionLabel.className = 'item-collection';
+      collectionLabel.append('Collection ');
+      const select = document.createElement('select'); fillCollectionSelect(select, card.collectionId);
+      select.addEventListener('change', () => { card.collectionId = select.value || null; saveState(); drawFlashcards(); drawCollections(); });
+      collectionLabel.append(select); item.append(face, remove, collectionLabel); deck.append(item);
     });
   }
   function shuffledCards(cards) {
@@ -441,6 +472,7 @@ const identityClient = publicConfig.identityHubUrl
   }
   function openAddDialog() {
     const dialog = $('#add-dialog');
+    fillCollectionSelect($('#task-collection'), activeCollection);
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     setTimeout(() => $('#task-title').focus(), 40);
@@ -466,9 +498,12 @@ const identityClient = publicConfig.identityHubUrl
     if (name !== 'games' && currentPuzzle) resetPuzzlePicker();
     $$('.view').forEach(view => view.classList.toggle('active', view.id === `view-${name}`));
     $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === name));
-    const labels = { overview: 'Overview', work: 'My work', study: 'Study room', flashcards: 'Flashcards', games: 'Mind games' };
+    const labels = { overview: 'Overview', collections: 'Collections', work: 'My work', study: 'Study room', flashcards: 'Flashcards', games: 'Mind games' };
     $('#crumb-current').textContent = labels[name] || labels.overview;
     history.replaceState(null, '', `#${name}`);
+    if (name === 'collections') { drawCollections(); updateCollectionCrumb(); }
+    if (name === 'flashcards') fillCollectionSelect($('#flashcard-collection'));
+    $('.nav-item').forEach(button => button.setAttribute('aria-current', button.dataset.view === name ? 'page' : 'false'));
     $('#sidebar').classList.remove('open');
     $('#mobile-menu').setAttribute('aria-expanded', 'false');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -657,8 +692,8 @@ const identityClient = publicConfig.identityHubUrl
     const question = $('#flashcard-question').value.trim();
     const answer = $('#flashcard-answer').value.trim();
     if (!question || !answer) return;
-    state.flashcards.unshift({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, question, answer, created: Date.now() });
-    saveState(); drawFlashcards(); event.target.reset(); $('#flashcard-question').focus();
+    state.flashcards.unshift({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, question, answer, collectionId: $('#flashcard-collection').value || null, created: Date.now() });
+    saveState(); drawFlashcards(); event.target.reset(); if (returnCollection) { showView('collections'); returnCollection = null; } else $('#flashcard-question').focus();
     showToast('Flashcard saved on this device.');
   });
   $('#quiz-start').addEventListener('click', startFlashcardQuiz);
@@ -684,11 +719,11 @@ const identityClient = publicConfig.identityHubUrl
   $('#task-form').addEventListener('submit', event => {
     event.preventDefault();
     const title = $('#task-title').value.trim(); if (!title) return;
-    state.tasks.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title, subject: $('#task-subject').value, due: $('#task-due').value, notes: $('#task-notes').value.trim(), done: false, created: Date.now(), steps: [] });
+    state.tasks.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, title, subject: $('#task-subject').value, collectionId: $('#task-collection').value || null, due: $('#task-due').value, notes: $('#task-notes').value.trim(), done: false, created: Date.now(), steps: [] });
     saveState(); drawTasks(); $('#add-dialog').close(); event.target.reset();
     if (quickAddPending) $('#quick-add-input').value = '';
     quickAddPending = false;
-    showView('work'); showToast('Added to your schoolwork.');
+    showView(returnCollection ? 'collections' : 'work'); returnCollection = null; showToast('Added to your schoolwork.');
   });
   $('#topic-form').addEventListener('submit', event => {
     event.preventDefault(); const topic = $('#topic-input').value.trim(); if (!topic) return;
@@ -789,8 +824,90 @@ const identityClient = publicConfig.identityHubUrl
   window.addEventListener('focus', () => { refreshFromStorage(); refreshIdentity(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshFromStorage(); refreshIdentity(); } });
 
+
+  // Collections are local containers; existing unassigned items remain accessible.
+  function fillCollectionSelect(select, selected = null) {
+    select.replaceChildren(new Option('Unfiled', ''));
+    state.collections.forEach(c => select.add(new Option(c.name, c.id)));
+    select.value = selected || '';
+  }
+  function drawCollections() {
+    const list = $('#collection-list');
+    const detail = $('#collection-detail');
+    const collection = state.collections.find(c => c.id === activeCollection);
+    if (!collection) activeCollection = null;
+    list.hidden = !!collection; detail.hidden = !collection;
+    $('#collection-count').textContent = String(state.collections.length);
+    list.replaceChildren();
+    state.collections.forEach(c => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'collection-card';
+      const icon = document.createElement('span'); icon.className = 'collection-icon'; icon.textContent = '▦';
+      const title = document.createElement('strong'); title.textContent = c.name;
+      const desc = document.createElement('span'); desc.textContent = c.description || 'Study collection';
+      const meta = document.createElement('small'); meta.textContent = state.tasks.filter(t => t.collectionId === c.id).length + ' tasks · ' + state.flashcards.filter(t => t.collectionId === c.id).length + ' cards';
+      button.append(icon, title, desc, meta);
+      button.addEventListener('click', () => { activeCollection = c.id; drawCollections(); updateCollectionCrumb(); });
+      list.append(button);
+    });
+    if (!state.collections.length) list.append(makeEmpty('No collections yet.', 'Create a collection to organize your study materials.', false));
+    if (!collection) return;
+    $('#collection-title').textContent = collection.name;
+    $('#collection-description').textContent = collection.description || '';
+    const work = $('#collection-work'); work.replaceChildren();
+    const tasks = sortedTasks(state.tasks.filter(t => t.collectionId === collection.id));
+    if (tasks.length) tasks.forEach(t => work.append(taskElement(t)));
+    else work.append(makeEmpty('No schoolwork here yet.', 'Add schoolwork to this collection.', false));
+    const cards = $('#collection-flashcards'); cards.replaceChildren();
+    state.flashcards.filter(c => c.collectionId === collection.id).forEach(c => {
+      const item = document.createElement('article'); item.className = 'collection-card';
+      const q = document.createElement('strong'); q.textContent = c.question;
+      const answer = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent = 'Show answer';
+      const p = document.createElement('p'); p.textContent = c.answer; answer.append(summary, p); item.append(q, answer); cards.append(item);
+    });
+    if (!cards.children.length) cards.append(makeEmpty('No flashcards here yet.', 'Add a flashcard to this collection.', false));
+  }
+  function updateCollectionCrumb() {
+    const c = state.collections.find(item => item.id === activeCollection);
+    $('#crumb-current').textContent = c ? 'Collections / ' + c.name : 'Collections';
+  }
+  function collectionEditor(edit = false) {
+    const c = edit ? state.collections.find(item => item.id === activeCollection) : null;
+    editingCollection = c?.id || null;
+    $('#collection-dialog-title').textContent = c ? 'Edit collection' : 'New collection';
+    $('#collection-name').value = c?.name || '';
+    $('#collection-notes').value = c?.description || '';
+    $('#collection-dialog').showModal(); $('#collection-name').focus();
+  }
+  $('#collection-add').addEventListener('click', () => collectionEditor());
+  $('#collection-edit').addEventListener('click', () => collectionEditor(true));
+  $('#collection-cancel').addEventListener('click', () => $('#collection-dialog').close());
+  $('#collection-form').addEventListener('submit', event => {
+    event.preventDefault(); const name = $('#collection-name').value.trim(); if (!name) return;
+    const description = $('#collection-notes').value.trim();
+    const existing = state.collections.find(c => c.id === editingCollection);
+    if (existing) { existing.name = name; existing.description = description; }
+    else state.collections.push({ id: Date.now() + '-' + Math.random().toString(16).slice(2), name, description });
+    saveState(); $('#collection-dialog').close(); drawCollections(); updateCollectionCrumb();
+  });
+  $('#collection-back').addEventListener('click', () => { activeCollection = null; drawCollections(); updateCollectionCrumb(); });
+  $('#collection-delete').addEventListener('click', () => {
+    const c = state.collections.find(item => item.id === activeCollection); if (!c) return;
+    if (!confirm('Delete this collection? Its tasks and cards will remain unfiled.')) return;
+    state.tasks.forEach(t => { if (t.collectionId === c.id) t.collectionId = null; });
+    state.flashcards.forEach(t => { if (t.collectionId === c.id) t.collectionId = null; });
+    state.collections = state.collections.filter(item => item.id !== c.id); activeCollection = null;
+    saveState(); drawTasks(); drawFlashcards(); updateCollectionCrumb();
+  });
+  $('#collection-task').addEventListener('click', () => { returnCollection = activeCollection; openAddDialog(); });
+  $('#collection-card').addEventListener('click', () => {
+    returnCollection = activeCollection; showView('flashcards');
+    fillCollectionSelect($('#flashcard-collection'), activeCollection); $('#flashcard-question').focus();
+  });
+  $('#add-dialog').addEventListener('close', () => { returnCollection = null; });
+  fillCollectionSelect($('#flashcard-collection'));
+
   const initialView = location.hash.replace('#', '');
-  showView(['overview', 'work', 'study', 'flashcards', 'games'].includes(initialView) ? initialView : 'overview');
+  showView(['overview', 'collections', 'work', 'study', 'flashcards', 'games'].includes(initialView) ? initialView : 'overview');
   if (state.topic) $('#topic-input').value = state.topic;
   $('#study-subject').value = state.studySubject;
   updateProfileButton(); applyProfileSettings(); drawTasks(); drawFlashcards(); setTimerDisplay(); refreshIdentity();

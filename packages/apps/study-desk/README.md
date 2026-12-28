@@ -43,3 +43,7 @@ Run `npm test --workspace @creator-workspace/app-study-desk` and `npm run build 
 ## Workspace-style UX
 
 The Study Desk shell follows Idea Garden's workspace navigation, breadcrumb, account area and bordered resource surfaces. Study Desk typography, accent themes and existing study tools remain unchanged. The sidebar account control uses the existing Identity Hub flow; study content remains browser-local. Mobile navigation closes on selection, outside click or Escape. Preview visual and interaction verification is still required.
+
+## Collection workspace
+
+Collections are browser-local containers for schoolwork and flashcards. Create, open, rename or delete a collection from the sidebar. Deleting a collection keeps its contents unfiled. Existing data is retained as unfiled; the original work and flashcard views remain available. No cloud sync is introduced. Account status requests time out after eight seconds and show an unavailable state instead of waiting indefinitely. Preview verification of account and collection journeys is required.
