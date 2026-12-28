@@ -45,6 +45,9 @@
     },
     "deployment": {
       "provider": "@creator-workspace/provider-cloudflare-deployment",
+      "sourceDirectories": [
+        "worker"
+      ],
       "profiles": {
         "preview": {
           "configFile": "./wrangler.preview.jsonc",
@@ -67,10 +70,7 @@
           }
         }
       }
-    },
-    "sourceDirectories": [
-      "worker"
-    ]
+    }
   },
   "capabilities": {},
   "creatorWorkspaceValidation": {
