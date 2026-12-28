@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {workspaceStore} from "../worker/workspace-store.mjs";
+test("workspace RPC uses server credentials and verified user scope",async()=>{
+ const calls=[];
+ const store=workspaceStore({SUPABASE_URL:"https://example.test/",SUPABASE_SERVICE_ROLE_KEY:"test-key"},async(url,options)=>{
+  calls.push({url,options});return Response.json(true);
+ });
+ await store.load("user-a");
+ await store.save("user-a",{collections:[],tasks:[],flashcards:[]});
+ assert.equal(calls[0].url,"https://example.test/rest/v1/rpc/load_workspace");
+ assert.equal(calls[1].url,"https://example.test/rest/v1/rpc/save_workspace");
+ assert.equal(calls[1].options.headers["Content-Profile"],"study_desk");
+ assert.equal(JSON.parse(calls[1].options.body).p_user_id,"user-a");
+});
+test("storage errors do not expose credentials",async()=>{
+ assert.throws(()=>workspaceStore({}),/not configured/);
+ const store=workspaceStore({SUPABASE_URL:"https://example.test",SUPABASE_SERVICE_ROLE_KEY:"secret"},async()=>new Response("secret",{status:500}));
+ await assert.rejects(store.load("user-a"),/^Error: Workspace storage unavailable$/);
+});

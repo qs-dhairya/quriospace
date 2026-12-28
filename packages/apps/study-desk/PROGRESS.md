@@ -13,3 +13,6 @@ See [DESIGN.md](DESIGN.md).
 - [x] Separate bottom settings navigation above account; soften sidebar theme and simplify user-facing save language.
 - [x] Document schema and preview migration commands.
 - [ ] Validate latest revision and preview deployment.
+
+- [x] Add normalized user-scoped tables, transactional RPC adapter and legacy backfill.
+- [ ] Validate migration, data parity, isolation and preview deployment; coordinate cutover.
