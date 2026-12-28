@@ -81,11 +81,12 @@ create table study_desk.session_items (
   foreign key (user_id, item_id) references study_desk.learning_items(user_id, id) on delete cascade
 );
 
-create table study_desk.user_preferences (
+create table if not exists study_desk.user_preferences (
   user_id uuid primary key,
   data jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object'),
   updated_at timestamptz not null default now()
 );
+alter table study_desk.user_preferences add column if not exists updated_at timestamptz not null default now();
 
 -- Store generation provenance, not raw prompts or a second copy of generated content.
 create table study_desk.ai_generation_runs (
@@ -345,3 +346,23 @@ end;
 $$;
 revoke all on function study_desk.focus_session(uuid,text) from public, anon, authenticated;
 grant execute on function study_desk.focus_session(uuid,text) to service_role;
+
+-- Backfill legacy normalized data, retaining the old tables for recovery.
+-- Invalid or duplicate UUIDs abort the transaction rather than losing data.
+do $$
+declare r record;
+begin
+  for r in select user_id from study_desk.user_preferences
+    union select user_id from study_desk.collections
+    union select user_id from study_desk.tasks
+    union select user_id from study_desk.flashcards
+  loop
+    perform study_desk.save_workspace(r.user_id,
+      coalesce((select data from study_desk.user_preferences where user_id=r.user_id),'{}'::jsonb)
+      || jsonb_build_object(
+        'collections',coalesce((select jsonb_agg(data order by position,id) from study_desk.collections where user_id=r.user_id),'[]'::jsonb),
+        'tasks',coalesce((select jsonb_agg(data || jsonb_build_object('collection_id',coalesce(collection_id,'')) order by position,id) from study_desk.tasks where user_id=r.user_id),'[]'::jsonb),
+        'flashcards',coalesce((select jsonb_agg(data || jsonb_build_object('collection_id',coalesce(collection_id,'')) order by position,id) from study_desk.flashcards where user_id=r.user_id),'[]'::jsonb)
+      ));
+  end loop;
+end $$;
