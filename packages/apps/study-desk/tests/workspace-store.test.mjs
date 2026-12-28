@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {workspaceStore} from "../worker/workspace-store.mjs";
+import {workspaceStore, WorkspaceStorageError} from "../worker/workspace-store.mjs";
 test("workspace RPC uses server credentials and verified user scope",async()=>{
  const calls=[];
  const store=workspaceStore({SUPABASE_URL:"https://example.test/",SUPABASE_SERVICE_ROLE_KEY:"test-key"},async(url,options)=>{
@@ -14,9 +14,13 @@ test("workspace RPC uses server credentials and verified user scope",async()=>{
  assert.equal(JSON.parse(calls[1].options.body).p_user_id,"user-a");
 });
 test("storage errors do not expose credentials",async()=>{
- assert.throws(()=>workspaceStore({}),/not configured/);
+ assert.throws(()=>workspaceStore({}), error =>
+  error instanceof WorkspaceStorageError && error.kind === "configuration" &&
+  error.message === "Workspace storage unavailable");
  const store=workspaceStore({SUPABASE_URL:"https://example.test",SUPABASE_SERVICE_ROLE_KEY:"secret"},async()=>new Response("secret",{status:500}));
- await assert.rejects(store.load("user-a"),/^Error: Workspace storage unavailable$/);
+ await assert.rejects(store.load("user-a"), error =>
+  error instanceof WorkspaceStorageError && error.kind === "rpc" && error.status === 500 &&
+  error.message === "Workspace storage unavailable" && !String(error).includes("secret"));
 });
 
 test("focus RPC is scoped to the verified user",async()=>{
