@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useWorkspace } from "../../lib/workspace-context";
@@ -7,6 +7,13 @@ import ItemEditorDialog from "../shared/ItemEditorDialog";
 
 function Sidebar({ pathname, open, close }) {
   const { user, signIn, workspace, openEditor } = useWorkspace();
+  const [selectedSpaceId, setSelectedSpaceId] = useState("");
+  useEffect(() => {
+    const syncSpace = () => setSelectedSpaceId(new URLSearchParams(window.location.search).get("id") || "");
+    syncSpace();
+    window.addEventListener("popstate", syncSpace);
+    return () => window.removeEventListener("popstate", syncSpace);
+  }, [pathname]);
   const inSpaces = pathname === "/collections";
   const inWork = pathname === "/schoolwork";
   const inRoom = pathname === "/study-room";
@@ -24,7 +31,7 @@ function Sidebar({ pathname, open, close }) {
     <nav className="space-nav" aria-label="Study spaces">
       {workspace.collections.map(space => <Link key={space.id}
         href={"/collections/?id=" + encodeURIComponent(space.id)}
-        className={inSpaces ? "space-nav-link active" : "space-nav-link"} onClick={close}>
+        className={inSpaces && selectedSpaceId === space.id ? "space-nav-link active" : "space-nav-link"} onClick={() => { setSelectedSpaceId(space.id); close(); }}>
         <span className="space-glyph" aria-hidden="true">▦</span><span className="space-nav-name">{space.title}</span>
       </Link>)}
       {!workspace.collections.length && <p className="space-nav-empty">Your subjects and projects will appear here. Create a space to get started.</p>}
