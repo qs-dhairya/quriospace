@@ -8,3 +8,15 @@ Apply the existing study_desk migration, expose the schema to the Supabase Data 
 
 ## Validation
 CI builds and runs unit tests. Preview health and page smoke do not prove authenticated persistence, isolation, AI, mobile or accessibility. Verify these with registered accounts before release.
+
+## Database and migration
+The app uses the existing `study_desk.workspaces` table: UUID primary key, unique user_id, JSONB payload and created_at. The payload contains collections, tasks, flashcards, theme and font. This is a per-user snapshot, not separate relational tables. RLS is enabled; only the server-side service role has table access. The Worker derives the user ID from the verified session.
+
+From the consumer workspace root, with the sibling Creator Workspace checkout and dependencies installed, run:
+
+~~~sh
+npm run cw -- migrate plan --app study-desk --profile preview --env-file .env.preview
+npm run cw -- migrate apply --app study-desk --profile preview --env-file .env.preview
+~~~
+
+Review the plan before applying. The existing 001_workspace.sql migration is idempotent. Expose study_desk in Supabase Data API settings and configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the deployment environment. Never put the service key in browser code. Preview migration was previously applied; confirm the target project and migration state before reapplying. Production requires separate approval.

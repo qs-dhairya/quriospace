@@ -9,3 +9,7 @@ See [DESIGN.md](DESIGN.md).
 - [ ] Preview deployment and authenticated cloud persistence/isolation
 - [ ] AI, mobile and accessibility verification
 - [ ] Production approval
+
+- [x] Separate bottom settings navigation above account; soften sidebar theme and simplify user-facing save language.
+- [x] Document schema and preview migration commands.
+- [ ] Validate latest revision and preview deployment.
