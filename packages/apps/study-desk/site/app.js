@@ -80,6 +80,11 @@ const identityClient = publicConfig.identityHubUrl
   }
   function updateIdentityMenu() {
     const button = $('#identity-open');
+    const sidebarButton = $('#sidebar-account');
+    $('#sidebar-identity-state').textContent = !identityClient ? 'Account unavailable' : identityUser ? (identityUser.isAnonymous ? 'Guest account' : 'Signed in') : 'Not signed in';
+    $('#sidebar-identity-detail').textContent = identityUser?.email || 'Shared workspace';
+    sidebarButton.disabled = !identityClient;
+    sidebarButton.textContent = identityUser ? 'Manage account →' : 'Sign in / continue as guest →';
     if (!button) return;
     button.disabled = !identityClient;
     button.textContent = !identityClient
@@ -465,6 +470,7 @@ const identityClient = publicConfig.identityHubUrl
     $('#crumb-current').textContent = labels[name] || labels.overview;
     history.replaceState(null, '', `#${name}`);
     $('#sidebar').classList.remove('open');
+    $('#mobile-menu').setAttribute('aria-expanded', 'false');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function topicTip(subject, topic) {
@@ -618,7 +624,23 @@ const identityClient = publicConfig.identityHubUrl
   $$('.nav-item').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
   $$('[data-view-link]').forEach(button => button.addEventListener('click', () => showView(button.dataset.viewLink)));
   $$('[data-open-add]').forEach(button => button.addEventListener('click', openAddDialog));
-  $('#mobile-menu').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  $('#mobile-menu').addEventListener('click', () => {
+    const open = $('#sidebar').classList.toggle('open');
+    $('#mobile-menu').setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', event => {
+    if ($('#sidebar').classList.contains('open') && !$('#sidebar').contains(event.target) && !$('#mobile-menu').contains(event.target)) {
+      $('#sidebar').classList.remove('open');
+      $('#mobile-menu').setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && $('#sidebar').classList.contains('open')) {
+      $('#sidebar').classList.remove('open');
+      $('#mobile-menu').setAttribute('aria-expanded', 'false');
+      $('#mobile-menu').focus();
+    }
+  });
   $('#task-dialog-close').addEventListener('click', closeAddDialog);
   $('#task-cancel').addEventListener('click', closeAddDialog);
   $('#add-dialog').addEventListener('cancel', () => { quickAddPending = false; });
@@ -712,14 +734,16 @@ const identityClient = publicConfig.identityHubUrl
     $('#profile-open').setAttribute('aria-expanded', String(!menu.hidden));
     if (!menu.hidden) $('#profile-settings-open').focus();
   });
-  $('#identity-open').addEventListener('click', () => {
+  function openIdentity() {
     if (!identityClient) {
       showToast('Shared sign-in is not configured for this deployment.');
       return;
     }
     const mode = identityUser ? 'account' : 'login';
     location.assign(identityClient.getAuthUrl({ mode, returnTo: location.href }));
-  });
+  }
+  $('#identity-open').addEventListener('click', openIdentity);
+  $('#sidebar-account').addEventListener('click', openIdentity);
   $('#profile-settings-open').addEventListener('click', () => {
     $('#profile-menu').hidden = true;
     $('#profile-open').setAttribute('aria-expanded', 'false');

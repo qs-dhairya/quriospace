@@ -39,3 +39,7 @@ The initial project was based on the independent Study Desk source at [dhairyagu
 Source: quriospace/quriospace-archived at bb50a01f991797db1241d224993106cce8e2cdf4, projects/study-desk. The original files are preserved in site/ and the project documentation is retained. This package adds the Creator Workspace application contract, build, Worker and checks. The historical release and browser-verification notes describe the archived workspace, not a deployment of this package. No release or deployment is implied by this migration.
 
 Run `npm test --workspace @creator-workspace/app-study-desk` and `npm run build --workspace @creator-workspace/app-study-desk` from the consumer root after workspace setup. Preview and production use separate Worker names; configure account credentials and routes in the consumer deployment environment before deployment. Browser storage is origin-scoped and does not automatically transfer from the old site.
+
+## Workspace-style UX
+
+The Study Desk shell follows Idea Garden's workspace navigation, breadcrumb, account area and bordered resource surfaces. Study Desk typography, accent themes and existing study tools remain unchanged. The sidebar account control uses the existing Identity Hub flow; study content remains browser-local. Mobile navigation closes on selection, outside click or Escape. Preview visual and interaction verification is still required.
