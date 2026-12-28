@@ -2,21 +2,15 @@
 
 ## Core journeys
 
-- Open `/projects/study-desk/` and confirm the overview renders without page errors.
-- Add a schoolwork task, view it in My Work, mark it complete and reload the page.
-- Confirm task data persists in localStorage under `curiospace:study-desk:v1`.
-- Add a flashcard, flip it, start a mini quiz and reload to confirm persistence.
-- Generate a study plan for a subject and topic.
+- Open Overview and confirm the workspace shell renders without page errors.
+- Navigate directly to Collections, Schoolwork, Study Room, Flashcards and Settings.
+- Add, edit, complete and delete schoolwork; reload and confirm cloud persistence.
+- Create a collection and associate schoolwork and flashcards with it.
+- Create a flashcard, reveal its answer and reload.
+- Generate a study draft with a registered account and review it before acceptance.
 - Start, pause and reset the focus timer.
-- Open each built-in mind game, submit an answer and move to the next puzzle.
-- Change the nickname, welcome message and accent theme; reload and confirm settings persist.
-- Check that no AI helper controls or Turnstile integration are present and that the app makes no external network requests.
+- Change theme and font preferences; reload and confirm persistence.
 - Check desktop and narrow mobile layouts for horizontal overflow.
+- Confirm API failures are visible and save retry works.
 
-## Data
-
-Use invented sample tasks, topics and flashcards only. The app uses browser-local storage; do not enter private school or identity information during Preview testing.
-
-## Reporting
-
-Record the Preview URL and tested commit. Separate automated checks from interactive browser observations. Do not claim browser verification unless the UI was actually exercised.
+Use invented sample content only. Record the Preview URL and tested commit. Separate automated checks from interactive browser observations. Do not claim browser verification unless the UI was actually exercised.

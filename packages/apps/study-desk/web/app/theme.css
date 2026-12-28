@@ -5,3 +5,11 @@
 .sidebar nav button:not(.active):hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .sidefoot{gap:12px}.account{border-top:1px solid color-mix(in srgb,var(--accent) 16%,transparent);padding:12px 0 0;display:grid;gap:4px}.account small{padding:0 13px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.sidebar nav button{transition:none}}
+
+/* App Router navigation and shared action styles. */
+.sidebar nav a,.sidefoot nav a{display:block;text-decoration:none;text-align:left;border:0;background:transparent;color:inherit;border-radius:10px;padding:8px 13px}
+.sidebar nav a:hover,.sidefoot nav a:hover{color:var(--accent);background:#ffffff88}
+.sidebar nav a.active,.sidefoot nav a.active{background:var(--accent);color:white;font-weight:700}
+.crumb a{color:var(--accent);text-decoration:none}
+.button-link{display:inline-block;text-decoration:none;color:white;background:var(--accent);border-radius:10px;padding:9px 14px;font-weight:650}
+.caption{color:#64748b;font-size:13px}
