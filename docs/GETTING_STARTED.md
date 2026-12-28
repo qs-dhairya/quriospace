@@ -39,18 +39,15 @@ Creator Workspace is public and the registered sibling checkout is fetched from 
 
 ## First app operations
 
-Copy `.env.sample` to `.env.preview` and replace every placeholder. The disposable demo shortcuts use that file and the Preview profile:
+Copy `.env.sample` to `.env.preview` and replace every placeholder. Preview shortcuts use that file:
 
 ~~~sh
 npm run apps:list
 npm run identity:deploy:dry-run
 npm run identity:deploy
-npm run demo:resolve
-npm run demo:validate
-npm run demo:test
-npm run demo:build
-npm run demo:deploy:dry-run
-npm run demo:deploy
+npm run studydesk:resolve
+npm run studydesk:test
+npm run studydesk:build
 ~~~
 
-Use the demo to confirm your account and domain configuration, then adapt it for your own app or remove it. See [App operations](DEVELOPMENT.md) for the consumer script examples and [Configuration](CONFIGURATION.md) for required values.
+See [App operations](DEVELOPMENT.md) for the consumer script examples and [Configuration](CONFIGURATION.md) for required values.

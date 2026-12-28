@@ -1,0 +1,24 @@
+{
+  "name": "study-desk-preview",
+  "main": "./worker/index.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "vars": {
+    "APP_ID": "study-desk"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "services": [
+    {
+      "binding": "IDENTITY_HUB",
+      "service": "identity-hub-preview"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}

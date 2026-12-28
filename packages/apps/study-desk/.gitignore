@@ -1,0 +1,5 @@
+.creator-workspace/
+dist/
+web/.next/
+web/out/
+web/node_modules/
