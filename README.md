@@ -13,7 +13,7 @@ Copy `.env.sample` to `.env.preview`, replace the placeholders, then run:
 ~~~sh
 npm ci
 npm run apps:list
-npm run studydesk:check
+npm run studydesk:validate
 npm run identity:deploy:dry-run
 npm run identity:deploy
 npm run studydesk:resolve
