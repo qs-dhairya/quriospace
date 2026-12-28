@@ -34,3 +34,14 @@ No local execution was performed. No preview deployment or browser verification 
 - [ ] Validate AI provider availability and generation in preview.
 - [ ] Validate mobile and accessibility behavior.
 - [ ] Production approval.
+
+## Follow-up: resource-first shell and personalization
+
+- [x] Replace static section-first sidebar with a Study Garden-style space list and contextual creation action.
+- [x] Keep study tools available below the user's spaces.
+- [x] Remove the duplicate global breadcrumb; resource detail pages own their full breadcrumb trail.
+- [x] Apply persisted accent and font preferences through workspace-scoped design tokens.
+- [x] Make Overview guide first-time users to create a study space before adding schoolwork.
+- [ ] Verify theme/font changes visually across every route and after reload.
+- [ ] Verify the sidebar and responsive layout in desktop and mobile browsers.
+- [ ] Continue the resource hierarchy pass: richer space and work details, sessions within spaces, and contextual creation flows.

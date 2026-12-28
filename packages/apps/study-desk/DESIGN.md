@@ -5,13 +5,9 @@ Study Desk is a calm, cloud-first learning workspace. The product language follo
 ## Information architecture
 
 - **Overview** — a clear view of what is next.
-- **Study spaces** — subject or project containers for related schoolwork and revision.
-- **My work** — actionable assignments and tasks.
-- **Study room** — guided study and focus sessions.
-- **Flashcards** — active-recall material.
+- **Study spaces** — the primary organizing structure. Each subject, course or project owns its related work, flashcards and study sessions.
+- **My work**, **Flashcards** and **Study room** — cross-space views and tools, also available from within a space.
 - **Settings** — personal display preferences.
-
-These names intentionally describe different roles: a space organizes, work gets done, and flashcards support practice. They are not forced into one artificial taxonomy.
 
 ## Addressable resources
 
@@ -56,6 +52,10 @@ AI output is a draft first. The user reviews and accepts it; accepted content be
 ## Security and deployment
 
 All domain tables have RLS enabled. Browser roles have no table or RPC access. The Worker derives user_id from the verified Identity Hub session and uses the service-role key server-side only. The Next.js static export is served through Worker Assets; runtime APIs are handled by Worker routes.
+
+## Navigation and personalization
+
+The sidebar is resource-first: Overview, the user's Study spaces, then cross-space study tools and Settings. Creating a space is a first-class sidebar action. Overview guides a new user to create a space before adding schoolwork; contextual creation inside a space preselects its parent. The shell owns global status and navigation, while each resource detail page owns its complete breadcrumb trail. Theme and font preferences are workspace-scoped design tokens and must visibly apply to all shared components.
 
 ## Migration history
 
