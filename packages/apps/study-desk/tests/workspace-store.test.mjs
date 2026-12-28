@@ -18,3 +18,13 @@ test("storage errors do not expose credentials",async()=>{
  const store=workspaceStore({SUPABASE_URL:"https://example.test",SUPABASE_SERVICE_ROLE_KEY:"secret"},async()=>new Response("secret",{status:500}));
  await assert.rejects(store.load("user-a"),/^Error: Workspace storage unavailable$/);
 });
+
+test("focus RPC is scoped to the verified user",async()=>{
+ const calls=[];
+ const store=workspaceStore({SUPABASE_URL:"https://example.test",SUPABASE_SERVICE_ROLE_KEY:"test-key"},async(url,options)=>{
+  calls.push({url,options});return Response.json({id:"session",running:true,seconds:1200});
+ });
+ assert.equal((await store.focus("user-a","start")).running,true);
+ assert.equal(calls[0].url,"https://example.test/rest/v1/rpc/focus_session");
+ assert.deepEqual(JSON.parse(calls[0].options.body),{p_user_id:"user-a",p_action:"start"});
+});

@@ -11,7 +11,22 @@ See [DESIGN.md](DESIGN.md) for application architecture, domain model and deploy
 - [ ] Run CI build and tests for this revision
 - [ ] Execute the initial migration against the intended preview database
 - [ ] Validate SQL behavior, persistence, user isolation and concurrent save behavior
-- [ ] Wire Study Room timer lifecycle to durable study-session endpoints
+- [x] Implement durable focus-session transitions and timer integration (not yet database-validated)
 - [ ] Validate AI, mobile and accessibility behavior
 - [ ] Preview deployment and browser verification
 - [ ] Production approval
+
+## Focus session and validation status
+
+The focus timer uses the authenticated /api/focus endpoint and the user-scoped
+study_sessions table. Start, pause and reset are serialized in the database;
+elapsed time is calculated on the server. A running session survives navigation
+and reload. Completion is recorded when the session is next queried. Reset
+cancels the current session. The timer does not yet associate a task or display
+history. The initial migration has not been applied to preview.
+
+CI preparation failed before tests ran: npm ci could not find a lockfile in the
+prepared workspace (run 52300938745). Build, tests, migration, deployment and
+browser verification remain unverified. Next: correct workspace preparation,
+run the checks, apply the migration to preview and verify the authenticated
+flows before requesting production approval.

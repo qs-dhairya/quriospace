@@ -2,9 +2,10 @@ import { json } from "./lib/http.mjs";
 import { handleHealth } from "./routes/health.mjs";
 import { handleIdentity } from "./routes/identity.mjs";
 import { handleWorkspace } from "./routes/workspace.mjs";
+import { handleFocus } from "./routes/focus.mjs";
 import { handleAiDraft } from "./routes/ai.mjs";
 const routes = new Map([
-  ["/api/identity/session", handleIdentity], ["/api/workspace", handleWorkspace], ["/api/ai/generate", handleAiDraft]
+  ["/api/focus", handleFocus], ["/api/identity/session", handleIdentity], ["/api/workspace", handleWorkspace], ["/api/ai/generate", handleAiDraft]
 ]);
 export function createWorker() {
   return { async fetch(request, env) {

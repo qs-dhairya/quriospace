@@ -13,3 +13,11 @@ test("initial schema defines the shared learning domain and user-scoped relation
   assert.match(sql, /create or replace function study_desk\.load_workspace/);
   assert.doesNotMatch(sql, /create table if not exists study_desk\.workspaces/);
 });
+
+test("focus session RPC is user-scoped and restricted to the server",async()=>{
+ const sql=await readFile(new URL("../database/migrations/001_learning_workspace.sql",import.meta.url),"utf8");
+ assert.match(sql,/create or replace function study_desk\.focus_session\(p_user_id uuid, p_action text\)/);
+ assert.match(sql,/grant execute on function study_desk\.focus_session\(uuid,text\) to service_role/);
+ assert.match(sql,/where user_id=p_user_id and status in \('in_progress','paused'\)/);
+ assert.match(sql,/li\.item_type in \('schoolwork','flashcard'\)/);
+});

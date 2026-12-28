@@ -10,5 +10,5 @@ export function workspaceStore(env, transport=fetch){
   if(!response.ok)throw new Error("Workspace storage unavailable");
   return response.json();
  }
- return {load:userId=>rpc("load_workspace",{p_user_id:userId}),save:(userId,workspace)=>rpc("save_workspace",{p_user_id:userId,p_workspace:workspace})};
+ return {load:userId=>rpc("load_workspace",{p_user_id:userId}),save:(userId,workspace)=>rpc("save_workspace",{p_user_id:userId,p_workspace:workspace}),focus:(userId,action)=>rpc("focus_session",{p_user_id:userId,p_action:action})};
 }
