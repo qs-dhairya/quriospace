@@ -1,6 +1,6 @@
 # Study Desk
 
-A cloud-first learning workspace for organizing tasks, study spaces and flashcards, with a focus timer and reviewed AI-generated study drafts.
+A cloud-first learning workspace for organizing tasks, study spaces and flashcards, with a configurable focus timer, learning games and reviewed AI-generated study drafts.
 
 ## Architecture
 
@@ -27,6 +27,8 @@ The web app uses Next.js static export because the application is served as Work
 ## Deployment and data
 
 Preview and production use separate Worker configurations. Supabase service credentials remain Worker secrets. Database migrations are explicit operations and are not run by the web build or Worker deployment. A successful build does not imply migration or deployment.
+
+Migration 004 adds the timed focus RPC and must be applied before deploying the updated Worker. Existing sessions retain their 20-minute duration. Games use workspace flashcards or reviewed AI-generated questions; generated game questions are not saved. Space practice uses only that space’s flashcards.
 
 Migrations 001 and 002 are already part of the preview migration history. Migration 003 adds the revision table and versioned load/save RPCs used for optimistic concurrency. Preserve applied migration checksums; do not squash or rewrite migration history without an explicit preview database reset and migration-history plan.
 

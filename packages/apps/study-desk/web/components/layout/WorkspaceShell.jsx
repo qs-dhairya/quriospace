@@ -43,6 +43,7 @@ function Sidebar({ pathname, open, close }) {
         <a href="/tasks/" className={inWork ? "active" : ""} onClick={close}>My work</a>
         <a href="/flashcards/" className={inCards ? "active" : ""} onClick={close}>Flashcards</a>
         <a href="/study-room/" className={inRoom ? "active" : ""} onClick={close}>Study room</a>
+        <a href="/games/" className={pathname === "/games" ? "active" : ""} onClick={close}>Learning games</a>
       </nav>
     </div>
     <div className="sidefoot">
