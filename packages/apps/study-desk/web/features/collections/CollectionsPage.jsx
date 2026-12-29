@@ -4,11 +4,13 @@ import { useWorkspace } from "../../lib/workspace-context";
 import { useRouteId } from "../../lib/use-route-id";
 import TaskList from "../../components/shared/TaskList";
 import FlashcardList from "../../components/shared/FlashcardList";
+import FlashcardRunner from "../../components/shared/FlashcardRunner";
 import AIDraftPanel from "../../components/shared/AIDraftPanel";
 export default function CollectionsPage() {
   const { workspace, openEditor, deleteItem } = useWorkspace();
   const selectedId = useRouteId();
   const [aiMode, setAiMode] = useState("");
+  const [practice, setPractice] = useState(false);
   const selected = workspace.collections.find(item => item.id === selectedId);
   const tasks = useMemo(() => workspace.tasks.filter(item => item.collection_id === selectedId), [workspace.tasks, selectedId]);
   const cards = useMemo(() => workspace.flashcards.filter(item => item.collection_id === selectedId), [workspace.flashcards, selectedId]);
@@ -31,7 +33,8 @@ export default function CollectionsPage() {
       <button className="primary" onClick={() => openEditor("tasks", null, { collection_id: selectedId })}>＋ Add task</button></div>
       <TaskList tasks={tasks} /></section>
     <section className="detail-section"><div className="section-heading"><div><p className="eyebrow">ACTIVE RECALL</p><h2>Flashcards</h2></div>
-      <div className="actions"><button onClick={() => openEditor("flashcards", null, { collection_id: selectedId })}>＋ Add card</button><button onClick={() => setAiMode("cards")}>Generate cards</button></div></div>
+      <div className="actions"><button onClick={() => openEditor("flashcards", null, { collection_id: selectedId })}>＋ Add card</button><button onClick={() => setAiMode("cards")}>Generate cards</button><button disabled={!cards.length} onClick={() => setPractice(true)}>Start practice session</button></div></div>
+      {practice && <FlashcardRunner cards={cards} onClose={() => setPractice(false)} />}
       <FlashcardList cards={cards} /></section>
     {aiMode && <AIDraftPanel mode={aiMode} collectionId={selectedId} onClose={() => setAiMode("")} />}
   </section>}</>;

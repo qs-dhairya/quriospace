@@ -35,6 +35,6 @@ export function workspaceStore(env, transport = fetch) {
   return {
     load: userId => rpc("load_workspace_versioned", { p_user_id: userId }),
     save: (userId, workspace, revision) => rpc("save_workspace_versioned", { p_user_id: userId, p_workspace: workspace, p_revision: revision }),
-    focus: (userId, action) => rpc("focus_session", { p_user_id: userId, p_action: action })
+    focus: (userId, action, seconds = 1200) => rpc("focus_session_timed", { p_user_id: userId, p_action: action, p_seconds: seconds })
   };
 }
