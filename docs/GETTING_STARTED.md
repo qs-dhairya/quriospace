@@ -42,7 +42,7 @@ Creator Workspace is public and the registered sibling checkout is fetched from 
 Copy `.env.sample` to `.env.preview` and replace every placeholder. Preview shortcuts use that file:
 
 ~~~sh
-npm run apps:list
+npm run cw:apps:list
 npm run identity:deploy:dry-run
 npm run identity:deploy
 npm run studydesk:resolve

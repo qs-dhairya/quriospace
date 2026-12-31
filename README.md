@@ -12,8 +12,7 @@ Copy `.env.sample` to `.env.preview`, replace the placeholders, then run:
 
 ~~~sh
 npm ci
-npm run apps:list
-npm run studydesk:validate
+npm run validate
 npm run identity:deploy:dry-run
 npm run identity:deploy
 npm run studydesk:resolve
@@ -21,11 +20,11 @@ npm run studydesk:test
 npm run studydesk:build
 ~~~
 
-Use the general `app:*` scripts to operate any app by ID, including apps owned by Creator Workspace:
+Use the general `cw:*` scripts to operate any app by ID, including apps owned by Creator Workspace:
 
 ~~~sh
-npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+npm run cw:workflow:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run cw:workflow:deploy -- --app idea-garden --profile preview --env-file .env.preview
 ~~~
 
 See [App operations](docs/DEVELOPMENT.md).
