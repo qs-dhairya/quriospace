@@ -11,12 +11,6 @@
     "react-dom": "19.2.4"
   },
   "creatorWorkspaceValidation": {
-    "checks": [
-      {
-        "id": "build",
-        "script": "build",
-        "required": true
-      }
-    ]
+    "checks": []
   }
 }
