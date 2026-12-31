@@ -61,7 +61,7 @@ Keep each application's manifest, Worker/browser code, build/test declarations, 
 ## Troubleshooting
 
 - **App not found:** run `npm run cw:apps:list` and check the root workspace registration and source app manifest.
-- **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run `npm run validate`.
+- **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run `npm run cw:validate:apps -- --app <app-id>` (for example, `--app identity-hub` or `--app idea-garden`).
 - **Provider package cannot resolve:** verify that the app declares the dependency and that workspace preparation/install completed.
 - **Deployment targets the wrong account:** check which local env file or GitHub Environment supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the deployed URL and that the health endpoint reports the expected app ID and source commit.
