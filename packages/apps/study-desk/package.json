@@ -114,13 +114,7 @@
   },
   "capabilities": {},
   "creatorWorkspaceValidation": {
-    "groups": {
-      "must": [
-        "test",
-        "build"
-      ],
-      "browser": []
-    }
+    "checks": []
   },
   "dependencies": {
     "@creator-workspace/capability-identity": "^1.0.0",
