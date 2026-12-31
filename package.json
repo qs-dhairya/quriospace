@@ -37,7 +37,7 @@
     "identity:deploy": "npm run cw:workflow:deploy -- --app identity-hub --profile preview --env-file .env.preview",
     "build": "npm run build --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
-    "validate": "npm run cw:validate:apps -- --app study-desk"
+    "validate": "npm run cw:validate:apps -- --app study-desk --env-file .env.preview"
   },
   "overrides": {
     "@creator-workspace/platform-contracts": "file:../creator-workspace/packages/platform/contracts",

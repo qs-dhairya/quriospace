@@ -32,6 +32,6 @@ Migrations 001 and 002 are already part of the preview migration history. Migrat
 
 ## Review and verification
 
-- **Automated validation:** run `npm run validate:workspace` at the repository root. This runs repository tests/builds and app discovery/lifecycle checks; it does not deploy or run live tests against deployed infrastructure.
+- **Automated validation:** run `npm run validate:workspace` at the repository root. This runs the Creator Workspace application validation lifecycle for Study Desk only, loading configuration from `.env.preview`. It does not validate platform packages or other registered apps, deploy, or run live tests against deployed infrastructure.
 - **Manual preview verification:** the user completed testing of the deployed Study Desk preview on 2026-12-29 and confirmed that the app is working. The workspace service now loads successfully. This is user-reported live verification, distinct from automated CI validation.
 - **Production:** production deployment and rollout are separate release steps and have not been authorized by this PR.
