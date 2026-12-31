@@ -16,7 +16,7 @@ See [DESIGN.md](DESIGN.md) for the product and technical design.
 
 Run from the consumer workspace root after resolving app dependencies:
 
-~~~sh
+~~~
 npm run studydesk:resolve
 npm run studydesk:build
 npm run studydesk:test
@@ -32,6 +32,6 @@ Migrations 001 and 002 are already part of the preview migration history. Migrat
 
 ## Review and verification
 
-- **Automated validation:** run `npm run validate` at the repository root. This runs the Creator Workspace application validation lifecycle for Study Desk only, loading configuration from `.env.preview`. It does not validate platform packages or other registered apps, deploy, or run live tests against deployed infrastructure.
+- **Automated validation:** run `npm run validate` at the repository root. This validates the complete consumer workspace, including all discovered packages and applications; Study Desk is included as one of the applications. It loads configuration from `.env.preview` and does not validate the separately registered Creator Workspace workspace, deploy, or run live tests against deployed infrastructure.
 - **Manual preview verification:** the user completed testing of the deployed Study Desk preview on 2026-12-29 and confirmed that the app is working. The workspace service now loads successfully. This is user-reported live verification, distinct from automated CI validation.
 - **Production:** production deployment and rollout are separate release steps and have not been authorized by this PR.

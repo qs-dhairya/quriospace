@@ -10,9 +10,16 @@ Run the root validation command:
 npm run validate
 ~~~
 
-This runs the Creator Workspace application validation lifecycle for Study Desk only. It validates the application contract and required scripts, executes the configured local tests and selected optional checks, then performs the native application build. It does not validate Creator Workspace platform packages, other registered applications, deploy apps or run live tests against deployed infrastructure.
+This validates the selected consumer workspace, `@creator-workspace/consumer-workspace`, including its workspace contract, every discovered npm package and every discovered application. Package checks and application contract, test, build and selected owner-declared checks are composed by the Creator Workspace CLI. Newly added packages and applications in this workspace are included through registry discovery.
 
-The workspace-wide `build` and `test` scripts remain available separately and operate on this repository's npm workspaces:
+The command does not validate the separately registered Creator Workspace sibling checkout or other registered workspaces. It does not deploy apps or run live tests against deployed infrastructure. Use the targeted application command when you need to validate one app:
+
+~~~sh
+npm run studydesk:validate
+npm run cw:validate:apps -- --app <app-id>
+~~~
+
+The workspace-wide `build` and `test` npm scripts remain available separately and operate on this repository's npm workspaces:
 
 ~~~sh
 npm run test

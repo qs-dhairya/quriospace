@@ -21,6 +21,7 @@
     "cw:workflow:deploy:dry-run": "npm run cw -- workflow deploy --dry-run",
     "cw:workflow:deploy": "SOURCE_COMMIT=$(git rev-parse HEAD) npm run cw -- workflow deploy",
     "cw:validate:apps": "npm run cw -- validate apps",
+    "cw:validate:workspaces": "npm run cw -- validate workspaces",
     "cw:migrate:plan": "npm run cw -- migrate plan",
     "cw:migrate:apply": "npm run cw -- migrate apply",
     "studydesk:resolve": "npm run cw:apps:resolve -- --app study-desk",
@@ -37,7 +38,7 @@
     "identity:deploy": "npm run cw:workflow:deploy -- --app identity-hub --profile preview --env-file .env.preview",
     "build": "npm run build --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
-    "validate": "npm run cw:validate:apps -- --app study-desk --env-file .env.preview"
+    "validate": "npm run cw:validate:workspaces -- --workspace @creator-workspace/consumer-workspace --env-file .env.preview"
   },
   "overrides": {
     "@creator-workspace/platform-contracts": "file:../creator-workspace/packages/platform/contracts",
