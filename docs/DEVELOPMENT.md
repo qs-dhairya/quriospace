@@ -10,7 +10,7 @@ Run the root validation command:
 npm run validate
 ~~~
 
-This validates the selected consumer workspace, `@creator-workspace/consumer-workspace`, including its workspace contract, every discovered npm package and every discovered application. Package checks and application contract, test, build and selected owner-declared checks are composed by the Creator Workspace CLI. Newly added packages and applications in this workspace are included through registry discovery.
+This validates the selected Dhairya workspace, `@creator-workspace/dhairya-workspace`, including its workspace contract, every discovered npm package and every discovered application. Package checks and application contract, test, build and selected owner-declared checks are composed by the Creator Workspace CLI. Newly added packages and applications in this workspace are included through registry discovery.
 
 The command does not validate the separately registered Creator Workspace sibling checkout or other registered workspaces. It does not deploy apps or run live tests against deployed infrastructure. Use the targeted application command when you need to validate one app:
 
