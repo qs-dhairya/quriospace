@@ -4,13 +4,27 @@ Run these commands from this repository root. The root scripts are the consumer-
 
 ## Workspace validation
 
-Run the complete validation sequence for the consumer workspace, Identity Hub, Idea Garden and Study Desk:
+Run the root validation command:
 
 ~~~sh
-npm run validate:workspace
+npm run validate
 ~~~
 
-This checks the root workspace and registered application integration without deploying apps or running live tests against deployed infrastructure. The sequence runs once, in order, and stops on the first failure. It includes workspace tests/builds, app discovery and the Study Desk CLI test/build lifecycles. No deployment or live tests are performed.
+This validates the selected Dhairya workspace, `@creator-workspace/dhairya-workspace`, including its workspace contract, every discovered npm package and every discovered application. Package checks and application contract, test, build and selected owner-declared checks are composed by the Creator Workspace CLI. Newly added packages and applications in this workspace are included through registry discovery. Validation does not require the local, untracked `.env.preview` file, so the same command works in the PR-comment workflow.
+
+The command does not validate the separately registered Creator Workspace sibling checkout or other registered workspaces. It does not deploy apps or run live tests against deployed infrastructure. Use the targeted application command when you need to validate one app:
+
+~~~sh
+npm run studydesk:validate
+npm run cw:validate:apps -- --app <app-id>
+~~~
+
+The workspace-wide `build` and `test` npm scripts remain available separately and operate on this repository's npm workspaces:
+
+~~~sh
+npm run test
+npm run build
+~~~
 
 The Identity Hub shortcuts deploy the shared identity application into this workspace's Preview account:
 
@@ -24,15 +38,15 @@ For Idea Garden, deploy Identity Hub before deploying Idea Garden.
 ## Discover and operate registered apps
 
 ~~~sh
-npm run apps:list
-npm run apps:resolve -- --app identity-hub
-npm run apps:resolve -- --app idea-garden
-npm run app:build -- --app identity-hub
-npm run app:test -- --app identity-hub
-npm run app:test:live -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+npm run cw:apps:list
+npm run cw:apps:resolve -- --app identity-hub
+npm run cw:apps:resolve -- --app idea-garden
+npm run cw:build -- --app identity-hub
+npm run cw:test -- --app identity-hub
+npm run cw:test:live -- --app identity-hub --profile preview --env-file .env.preview
+npm run cw:workflow:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview
+npm run cw:workflow:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run cw:workflow:deploy -- --app idea-garden --profile preview --env-file .env.preview
 ~~~
 
 Each app keeps its own manifest, dependencies, build/test declarations, provider requirements and deployment profiles. This workspace supplies the account credentials and environment values used for deployment. See [Configuration](CONFIGURATION.md).
@@ -53,8 +67,8 @@ Keep each application's manifest, Worker/browser code, build/test declarations, 
 
 ## Troubleshooting
 
-- **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
-- **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run its package validation.
+- **App not found:** run `npm run cw:apps:list` and check the root workspace registration and source app manifest.
+- **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run `npm run cw:validate:apps -- --app <app-id>` (for example, `--app identity-hub` or `--app idea-garden`).
 - **Provider package cannot resolve:** verify that the app declares the dependency and that workspace preparation/install completed.
 - **Deployment targets the wrong account:** check which local env file or GitHub Environment supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the deployed URL and that the health endpoint reports the expected app ID and source commit.

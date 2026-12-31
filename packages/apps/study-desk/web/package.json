@@ -1,5 +1,6 @@
 {
-  "name": "study-desk-web",
+  "name": "@creator-workspace/app-study-desk-web",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "build": "next build"
@@ -10,11 +11,6 @@
     "react-dom": "19.2.4"
   },
   "creatorWorkspaceValidation": {
-    "groups": {
-      "must": [
-        "build"
-      ],
-      "browser": []
-    }
+    "checks": []
   }
 }
